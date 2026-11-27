@@ -150,14 +150,23 @@ fun MainFeatureShell() {
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
-        }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose {
-            Firebase.auth.removeAuthStateListener(listener)
+    val firebaseReady = remember(context) { GoogleAuthHelper.isFirebaseReady(context) }
+
+    var currentUser by remember {
+        mutableStateOf(if (firebaseReady) Firebase.auth.currentUser else null)
+    }
+    DisposableEffect(firebaseReady) {
+        if (!firebaseReady) {
+            onDispose { }
+        } else {
+            val auth = Firebase.auth
+            val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+                currentUser = firebaseAuth.currentUser
+            }
+            auth.addAuthStateListener(listener)
+            onDispose {
+                auth.removeAuthStateListener(listener)
+            }
         }
     }
 
@@ -168,7 +177,11 @@ fun MainFeatureShell() {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
                 val dao = AppDatabase.getInstance(app).hisabCalcDao()
-                val cloudSync = CloudSyncService(app, dao)
+                val cloudSync = if (GoogleAuthHelper.isFirebaseReady(app)) {
+                    CloudSyncService(app, dao)
+                } else {
+                    null
+                }
                 val repo = HisabCalcRepository(dao, cloudSync)
                 val prefs = UserPreferencesRepository(app)
                 val onlineFlow = NetworkMonitor.observeOnlineStatus(app)
@@ -458,12 +471,12 @@ fun MainFeatureShell() {
             currentCurrency = currencySymbol,
             onSelectCurrency = viewModel::setCurrencySymbol,
             onCloudSignInSuccess = {
-                currentUser = Firebase.auth.currentUser
+                currentUser = if (firebaseReady) Firebase.auth.currentUser else null
                 viewModel.triggerCloudSync(showToast = true)
             },
             onSyncNow = { viewModel.triggerCloudSync(showToast = true) },
             onSignOut = {
-                GoogleAuthHelper.signOut(credentialManager, scope) {
+                GoogleAuthHelper.signOut(context, credentialManager, scope) {
                     currentUser = null
                 }
             },

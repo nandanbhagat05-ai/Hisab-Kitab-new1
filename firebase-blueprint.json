@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "CalcHistoryEntry": {
+      "title": "CalcHistoryEntry",
+      "description": "A single scientific calculator evaluation saved for synced history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "expression": { "type": "string", "description": "Evaluated mathematical expression." },
+        "result": { "type": "string", "description": "Formatted calculation result." },
+        "angleMode": { "type": "string", "enum": ["DEG", "RAD"], "description": "Trigonometric angle unit mode." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "expression", "result", "angleMode", "createdAt", "updatedAt"]
+    },
+    "KhataParty": {
+      "title": "KhataParty",
+      "description": "A Khatabook party account (customer, supplier, or personal contact) with running balances in minor units.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Party display name." },
+        "phone": { "type": "string", "description": "Optional phone number." },
+        "category": { "type": "string", "enum": ["CUSTOMER", "SUPPLIER", "PERSONAL"], "description": "Party classification." },
+        "netBalanceCents": { "type": "integer", "description": "Net balance in minor units (positive = receivable, negative = payable)." },
+        "totalGivenCents": { "type": "integer", "description": "Total given in minor units." },
+        "totalGotCents": { "type": "integer", "description": "Total received in minor units." },
+        "notes": { "type": "string", "description": "Optional party notes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "name", "category", "netBalanceCents", "totalGivenCents", "totalGotCents", "createdAt", "updatedAt"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "A Khatabook or HisabKitab daily financial transaction entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "partyId": { "type": "string", "description": "Optional associated KhataParty document ID." },
+        "partyName": { "type": "string", "description": "Optional denormalized party name." },
+        "txType": { "type": "string", "enum": ["GAVE", "GOT"], "description": "Transaction direction: GAVE (cash out / credit given) or GOT (cash in / payment received)." },
+        "amountCents": { "type": "integer", "description": "Positive transaction amount in minor currency units." },
+        "category": { "type": "string", "description": "Transaction category (e.g., General, Cash, UPI, Supplies)." },
+        "note": { "type": "string", "description": "Optional transaction memo." },
+        "txDateEpochMs": { "type": "integer", "description": "User-selected transaction timestamp in epoch milliseconds." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "txType", "amountCents", "category", "txDateEpochMs", "createdAt", "updatedAt"]
+    },
+    "PaymentSchedule": {
+      "title": "PaymentSchedule",
+      "description": "A recurring payment schedule linked with date calculations and optional Khata party.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Schedule name (e.g., Shop Rent, Supplier EMI)." },
+        "partyId": { "type": "string", "description": "Optional linked KhataParty ID." },
+        "partyName": { "type": "string", "description": "Optional party name." },
+        "amountCents": { "type": "integer", "description": "Scheduled amount in minor currency units." },
+        "direction": { "type": "string", "enum": ["PAYABLE", "RECEIVABLE"], "description": "Payment direction." },
+        "frequency": { "type": "string", "enum": ["WEEKLY", "BIWEEKLY", "MONTHLY", "QUARTERLY", "YEARLY", "CUSTOM_DAYS"], "description": "Recurrence frequency." },
+        "customIntervalDays": { "type": "integer", "description": "Interval in days for CUSTOM_DAYS frequency." },
+        "startDateIso": { "type": "string", "description": "Start date in YYYY-MM-DD format." },
+        "nextDueDateIso": { "type": "string", "description": "Next upcoming due date in YYYY-MM-DD format." },
+        "totalInstallments": { "type": "integer", "description": "Total planned installments (0 for ongoing)." },
+        "paidInstallments": { "type": "integer", "description": "Number of completed installments." },
+        "active": { "type": "boolean", "description": "Whether the schedule is currently active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "amountCents",
+        "direction",
+        "frequency",
+        "customIntervalDays",
+        "startDateIso",
+        "nextDueDateIso",
+        "totalInstallments",
+        "paidInstallments",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/calc_history/{entryId}": {
+      "schema": { "$ref": "#/entities/CalcHistoryEntry" },
+      "description": "User-scoped scientific calculator evaluation history."
+    },
+    "/users/{userId}/khata_parties/{partyId}": {
+      "schema": { "$ref": "#/entities/KhataParty" },
+      "description": "User-scoped Khatabook party accounts."
+    },
+    "/users/{userId}/ledger_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "User-scoped Khatabook and HisabKitab daily financial transactions."
+    },
+    "/users/{userId}/payment_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/PaymentSchedule" },
+      "description": "User-scoped recurring payment schedules."
+    }
+  }
+}

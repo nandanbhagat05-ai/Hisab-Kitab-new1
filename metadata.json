@@ -1,0 +1,6 @@
+{
+  "name": "HisabCalc",
+  "description": "Scientific calculator with calculation history, Khatabook & HisabKitab financial ledger with offline sync, and age & recurring payment date calculators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- VALIDATION HELPERS ---
+    function isValidCalcHistoryEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.expression is string && data.expression.size() >= 1 && data.expression.size() <= 200 &&
+             data.result is string && data.result.size() >= 1 && data.result.size() <= 100 &&
+             data.angleMode in ['DEG', 'RAD'];
+    }
+
+    function isValidKhataParty(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             data.category in ['CUSTOMER', 'SUPPLIER', 'PERSONAL'] &&
+             data.netBalanceCents is int && data.netBalanceCents >= -1000000000000 && data.netBalanceCents <= 1000000000000 &&
+             data.totalGivenCents is int && data.totalGivenCents >= 0 && data.totalGivenCents <= 1000000000000 &&
+             data.totalGotCents is int && data.totalGotCents >= 0 && data.totalGotCents <= 1000000000000 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 200));
+    }
+
+    function isValidLedgerTransaction(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             (!('partyId' in data) || isValidId(data.partyId)) &&
+             (!('partyName' in data) || (data.partyName is string && data.partyName.size() <= 80)) &&
+             data.txType in ['GAVE', 'GOT'] &&
+             data.amountCents is int && data.amountCents > 0 && data.amountCents <= 100000000000 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+             data.txDateEpochMs is int && data.txDateEpochMs >= 0;
+    }
+
+    function isValidPaymentSchedule(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             (!('partyId' in data) || isValidId(data.partyId)) &&
+             (!('partyName' in data) || (data.partyName is string && data.partyName.size() <= 80)) &&
+             data.amountCents is int && data.amountCents > 0 && data.amountCents <= 100000000000 &&
+             data.direction in ['PAYABLE', 'RECEIVABLE'] &&
+             data.frequency in ['WEEKLY', 'BIWEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY', 'CUSTOM_DAYS'] &&
+             data.customIntervalDays is int && data.customIntervalDays >= 1 && data.customIntervalDays <= 3650 &&
+             data.startDateIso is string && data.startDateIso.size() == 10 && data.startDateIso.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.nextDueDateIso is string && data.nextDueDateIso.size() == 10 && data.nextDueDateIso.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.totalInstallments is int && data.totalInstallments >= 0 && data.totalInstallments <= 360 &&
+             data.paidInstallments is int && data.paidInstallments >= 0 && data.paidInstallments <= 360 &&
+             data.active is bool;
+    }
+
+    // --- USER-SCOPED COLLECTIONS ---
+    match /users/{userId} {
+
+      // 1. Calculator History
+      match /calc_history/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll(['userId', 'expression', 'result', 'angleMode', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'expression', 'result', 'angleMode', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCalcHistoryEntry(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidCalcHistoryEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['expression', 'result', 'angleMode', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      // 2. Khatabook Parties
+      match /khata_parties/{partyId} {
+        allow get: if isOwner(userId) && isValidId(partyId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(partyId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'category', 'netBalanceCents', 'totalGivenCents', 'totalGotCents', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'phone', 'category', 'netBalanceCents', 'totalGivenCents', 'totalGotCents', 'notes', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidKhataParty(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(partyId) &&
+                         isValidKhataParty(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'category', 'netBalanceCents', 'totalGivenCents', 'totalGotCents', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(partyId);
+      }
+
+      // 3. Ledger Transactions (Khatabook & HisabKitab)
+      match /ledger_transactions/{txId} {
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(txId) &&
+                         incoming().keys().hasAll(['userId', 'txType', 'amountCents', 'category', 'txDateEpochMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'partyId', 'partyName', 'txType', 'amountCents', 'category', 'note', 'txDateEpochMs', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLedgerTransaction(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(txId) &&
+                         isValidLedgerTransaction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['partyId', 'partyName', 'txType', 'amountCents', 'category', 'note', 'txDateEpochMs', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      // 4. Recurring Payment Schedules
+      match /payment_schedules/{scheduleId} {
+        allow get: if isOwner(userId) && isValidId(scheduleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(scheduleId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'amountCents', 'direction', 'frequency',
+                           'customIntervalDays', 'startDateIso', 'nextDueDateIso',
+                           'totalInstallments', 'paidInstallments', 'active',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'partyId', 'partyName', 'amountCents', 'direction', 'frequency',
+                           'customIntervalDays', 'startDateIso', 'nextDueDateIso',
+                           'totalInstallments', 'paidInstallments', 'active',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidPaymentSchedule(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(scheduleId) &&
+                         isValidPaymentSchedule(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'partyId', 'partyName', 'amountCents', 'direction', 'frequency',
+                           'customIntervalDays', 'startDateIso', 'nextDueDateIso',
+                           'totalInstallments', 'paidInstallments', 'active', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(scheduleId);
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+package com.example.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.example.domain.AngleMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "hisabcalc_prefs")
+
+class UserPreferencesRepository(private val context: Context) {
+    private val appContext = context.applicationContext
+
+    private object Keys {
+        val CURRENCY_SYMBOL = stringPreferencesKey("currency_symbol")
+        val ANGLE_MODE = stringPreferencesKey("angle_mode")
+    }
+
+    val currencySymbol: Flow<String> = appContext.dataStore.data.map { prefs ->
+        val raw = prefs[Keys.CURRENCY_SYMBOL] ?: "₹"
+        if (raw in CurrencyFormatter.SUPPORTED_CURRENCIES) raw else "₹"
+    }
+
+    val angleMode: Flow<AngleMode> = appContext.dataStore.data.map { prefs ->
+        if (prefs[Keys.ANGLE_MODE] == AngleMode.RAD.name) AngleMode.RAD else AngleMode.DEG
+    }
+
+    suspend fun setCurrencySymbol(symbol: String) {
+        val safe = if (symbol in CurrencyFormatter.SUPPORTED_CURRENCIES) symbol else "₹"
+        appContext.dataStore.edit { prefs ->
+            prefs[Keys.CURRENCY_SYMBOL] = safe
+        }
+    }
+
+    suspend fun setAngleMode(mode: AngleMode) {
+        appContext.dataStore.edit { prefs ->
+            prefs[Keys.ANGLE_MODE] = mode.name
+        }
+    }
+}

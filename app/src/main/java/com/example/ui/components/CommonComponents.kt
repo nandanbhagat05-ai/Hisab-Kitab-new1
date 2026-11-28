@@ -58,6 +58,10 @@ import androidx.credentials.CredentialManager
 import com.example.data.CurrencyFormatter
 import com.example.domain.CalendarDate
 import com.example.ui.auth.GoogleAuthHelper
+import com.example.ui.i18n.AppLanguage
+import com.example.ui.i18n.LocalAppStrings
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.rounded.Translate
 
 @Composable
 fun SyncStatusChip(
@@ -86,11 +90,12 @@ fun SyncStatusChip(
         !isOnline -> Icons.Rounded.CloudOff
         else -> Icons.Rounded.CloudDone
     }
+    val s = LocalAppStrings.current
     val label = when {
-        !isCloudSignedIn -> "Offline Mode"
-        isSyncing -> "Syncing..."
-        !isOnline -> "Offline • Local"
-        else -> "Cloud Synced"
+        !isCloudSignedIn -> s.syncOffline
+        isSyncing -> s.syncSyncing
+        !isOnline -> s.syncLocal
+        else -> s.syncCloud
     }
 
     Surface(
@@ -122,6 +127,57 @@ fun SyncStatusChip(
 }
 
 @Composable
+fun LanguagePickerDialog(
+    currentLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val s = LocalAppStrings.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.Translate, null, tint = MaterialTheme.colorScheme.primary)
+                Text(s.chooseLanguageTitle, style = MaterialTheme.typography.titleLarge)
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppLanguage.entries.forEach { lang ->
+                    val selected = lang == currentLanguage
+                    Surface(
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { onSelectLanguage(lang) }
+                            .testTag("lang_option_${lang.name.lowercase()}")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(lang.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(lang.shortBadge, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (selected) {
+                                Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(s.doneBtn) }
+        }
+    )
+}
+
+@Composable
 fun AccountSettingsDialog(
     userEmail: String?,
     userName: String?,
@@ -130,6 +186,8 @@ fun AccountSettingsDialog(
     isSyncing: Boolean,
     currentCurrency: String,
     onSelectCurrency: (String) -> Unit,
+    currentLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onCloudSignInSuccess: () -> Unit,
     onSyncNow: () -> Unit,
     onSignOut: () -> Unit,
@@ -137,6 +195,7 @@ fun AccountSettingsDialog(
     onImportBackup: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val s = LocalAppStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
@@ -148,7 +207,7 @@ fun AccountSettingsDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Sync, Backup & Settings",
+                text = s.settingsTitle,
                 style = MaterialTheme.typography.titleLarge
             )
         },
@@ -157,6 +216,39 @@ fun AccountSettingsDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                // App Language Switcher
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = s.appLanguageHeading,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                    ) {
+                        AppLanguage.entries.forEach { lang ->
+                            FilterChip(
+                                selected = currentLanguage == lang,
+                                onClick = { onSelectLanguage(lang) },
+                                label = { Text(lang.displayName) },
+                                leadingIcon = if (currentLanguage == lang) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                } else null
+                            )
+                        }
+                    }
+                }
+
+                HorizontalDivider()
+
                 // Optional Google Sign-In Section
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
@@ -168,7 +260,7 @@ fun AccountSettingsDialog(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Cloud Sync (Optional)",
+                            text = s.cloudSyncOptional,
                             style = MaterialTheme.typography.titleSmall
                         )
                         if (isCloudSignedIn) {
@@ -223,7 +315,7 @@ fun AccountSettingsDialog(
                                     } else {
                                         Icon(Icons.Rounded.Sync, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.size(6.dp))
-                                        Text("Sync Now", style = MaterialTheme.typography.labelMedium)
+                                        Text(s.syncNowBtn, style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                                 OutlinedButton(
@@ -236,12 +328,12 @@ fun AccountSettingsDialog(
                                 ) {
                                     Icon(Icons.Rounded.Logout, null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.size(6.dp))
-                                    Text("Sign out", style = MaterialTheme.typography.labelMedium)
+                                    Text(s.signOutBtn, style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         } else {
                             Text(
-                                text = "Working 100% offline on this device. Optionally sign in with Google to sync your Khata & history to the cloud.",
+                                text = s.offlineSyncDesc,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -289,7 +381,7 @@ fun AccountSettingsDialog(
                                 } else {
                                     Icon(Icons.Rounded.Login, null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.size(8.dp))
-                                    Text("Sign in with Google")
+                                    Text(s.signInGoogleBtn)
                                 }
                             }
                         }
@@ -299,7 +391,7 @@ fun AccountSettingsDialog(
                 // Local JSON Backup & Restore (Works completely without Google Sign-In)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Offline Backup File (.json)",
+                        text = s.offlineBackupHeading,
                         style = MaterialTheme.typography.titleSmall
                     )
                     Row(
@@ -315,7 +407,7 @@ fun AccountSettingsDialog(
                         ) {
                             Icon(Icons.Rounded.Upload, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.size(6.dp))
-                            Text("Export", style = MaterialTheme.typography.labelMedium)
+                            Text(s.exportBtn, style = MaterialTheme.typography.labelMedium)
                         }
                         OutlinedButton(
                             onClick = onImportBackup,
@@ -326,7 +418,7 @@ fun AccountSettingsDialog(
                         ) {
                             Icon(Icons.Rounded.Download, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.size(6.dp))
-                            Text("Import", style = MaterialTheme.typography.labelMedium)
+                            Text(s.importBtn, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -336,7 +428,7 @@ fun AccountSettingsDialog(
                 // Currency Switcher
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Ledger Currency",
+                        text = s.ledgerCurrencyHeading,
                         style = MaterialTheme.typography.titleSmall
                     )
                     Row(
@@ -365,7 +457,7 @@ fun AccountSettingsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done")
+                Text(s.doneBtn)
             }
         }
     )
@@ -378,6 +470,7 @@ fun CalendarDatePickerModal(
     onDateSelected: (CalendarDate) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val s = LocalAppStrings.current
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialDate.toEpochMillisUtc()
     )
@@ -394,12 +487,12 @@ fun CalendarDatePickerModal(
                     }
                 }
             ) {
-                Text("Select")
+                Text(s.selectBtn)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(s.cancelBtn)
             }
         }
     ) {

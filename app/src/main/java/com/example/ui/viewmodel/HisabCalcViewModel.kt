@@ -21,6 +21,7 @@ import com.example.domain.CalendarDate
 import com.example.domain.EvalResult
 import com.example.domain.ScheduleFrequency
 import com.example.domain.ScientificCalculatorEngine
+import com.example.ui.i18n.AppLanguage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -94,6 +95,12 @@ class HisabCalcViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         initialValue = true
+    )
+
+    val appLanguage: StateFlow<AppLanguage> = preferencesRepository.appLanguage.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        initialValue = AppLanguage.ENGLISH
     )
 
     val currencyRatesState: StateFlow<CurrencyRatesSnapshot> = preferencesRepository.currencyRatesCache.stateIn(
@@ -480,6 +487,12 @@ class HisabCalcViewModel(
             preferencesRepository.setCalcSoundEnabled(next)
         }
         _events.tryEmit(if (next) "Dialpad sound ON" else "Dialpad sound muted")
+    }
+
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            preferencesRepository.setAppLanguage(language)
+        }
     }
 
     fun refreshCurrencyRates() {

@@ -71,6 +71,8 @@ import com.example.domain.DateAndAgeEngine
 import com.example.share.ReceiptExportEngine
 import com.example.ui.components.ShareStatementSheet
 import com.example.ui.components.SyncStatusChip
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -78,17 +80,30 @@ import com.example.ui.viewmodel.LedgerSummary
 import com.example.ui.viewmodel.UiState
 import kotlin.math.abs
 
-private enum class PartyFilter(val label: String) {
-    ALL("All"),
-    TO_GET("To Receive"),
-    TO_GIVE("To Pay"),
-    SETTLED("Settled")
+private enum class PartyFilter {
+    ALL,
+    TO_GET,
+    TO_GIVE,
+    SETTLED;
+
+    fun localizedLabel(s: AppStrings): String = when (this) {
+        ALL -> s.filterAll
+        TO_GET -> s.filterToReceive
+        TO_GIVE -> s.filterToPay
+        SETTLED -> s.filterSettled
+    }
 }
 
-private enum class CashbookFilter(val label: String) {
-    ALL("All"),
-    CASH_IN("Cash In (+)"),
-    CASH_OUT("Cash Out (-)")
+private enum class CashbookFilter {
+    ALL,
+    CASH_IN,
+    CASH_OUT;
+
+    fun localizedLabel(s: AppStrings): String = when (this) {
+        ALL -> s.filterAll
+        CASH_IN -> s.filterCashIn
+        CASH_OUT -> s.filterCashOut
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,6 +133,7 @@ fun LedgerScreen(
     onShowMessage: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     var selectedSubTab by remember { mutableIntStateOf(0) } // 0 = Khatabook, 1 = HisabKitab
     var searchQuery by remember { mutableStateOf("") }
     var partyFilter by remember { mutableStateOf(PartyFilter.ALL) }
@@ -174,7 +190,7 @@ fun LedgerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Khatabook & HisabKitab",
+                            text = s.khataTitle,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -216,7 +232,7 @@ fun LedgerScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
-                                    text = "You Will Get",
+                                    text = s.youWillGet,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -239,7 +255,7 @@ fun LedgerScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
-                                    text = "You Will Give",
+                                    text = s.youWillGive,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -262,13 +278,13 @@ fun LedgerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Today In: ${CurrencyFormatter.formatCents(summary.todayCashInCents, currencySymbol)}",
+                            text = "${s.todayIn}: ${CurrencyFormatter.formatCents(summary.todayCashInCents, currencySymbol)}",
                             style = MaterialTheme.typography.labelMedium,
                             fontFamily = JetBrainsMonoFontFamily,
                             color = ReceivableEmerald
                         )
                         Text(
-                            text = "Today Out: ${CurrencyFormatter.formatCents(summary.todayCashOutCents, currencySymbol)}",
+                            text = "${s.todayOut}: ${CurrencyFormatter.formatCents(summary.todayCashOutCents, currencySymbol)}",
                             style = MaterialTheme.typography.labelMedium,
                             fontFamily = JetBrainsMonoFontFamily,
                             color = PayableRose
@@ -286,7 +302,7 @@ fun LedgerScreen(
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                 modifier = Modifier.testTag("tab_khatabook")
             ) {
-                Text("Khatabook (${parties.size})")
+                Text("${s.tabKhatabook} (${parties.size})")
             }
             SegmentedButton(
                 selected = selectedSubTab == 1,
@@ -294,7 +310,7 @@ fun LedgerScreen(
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                 modifier = Modifier.testTag("tab_hisabkitab")
             ) {
-                Text("HisabKitab (${transactions.size})")
+                Text("${s.tabHisabKitab} (${transactions.size})")
             }
         }
 
@@ -314,7 +330,7 @@ fun LedgerScreen(
                 ) {
                     Icon(Icons.Rounded.PersonAdd, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Add Party")
+                    Text(s.addParty)
                 }
                 OutlinedButton(
                     onClick = { txSheetConfig = Triple(null, TxType.GAVE, null) },
@@ -326,7 +342,7 @@ fun LedgerScreen(
                 ) {
                     Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Quick Entry")
+                    Text(s.quickEntry)
                 }
             } else {
                 OutlinedButton(
@@ -339,7 +355,7 @@ fun LedgerScreen(
                 ) {
                     Icon(Icons.Rounded.ArrowUpward, null, tint = PayableRose, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Cash Out", color = PayableRose)
+                    Text(s.cashOut, color = PayableRose)
                 }
                 Button(
                     onClick = { txSheetConfig = Triple(null, TxType.GOT, null) },
@@ -352,7 +368,7 @@ fun LedgerScreen(
                 ) {
                     Icon(Icons.Rounded.ArrowDownward, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Cash In")
+                    Text(s.cashIn)
                 }
             }
         }
@@ -362,7 +378,7 @@ fun LedgerScreen(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             placeholder = {
-                Text(if (selectedSubTab == 0) "Search parties..." else "Search transactions, notes, category...")
+                Text(if (selectedSubTab == 0) s.searchPartiesHint else s.searchTxHint)
             },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
@@ -379,7 +395,7 @@ fun LedgerScreen(
                     FilterChip(
                         selected = partyFilter == filter,
                         onClick = { partyFilter = filter },
-                        label = { Text(filter.label) }
+                        label = { Text(filter.localizedLabel(s)) }
                     )
                 }
             }
@@ -411,12 +427,8 @@ fun LedgerScreen(
 
                     if (filteredParties.isEmpty()) {
                         EmptyLedgerCard(
-                            title = if (parties.isEmpty()) "Start your Khatabook" else "No matching parties",
-                            subtitle = if (parties.isEmpty()) {
-                                "Add customers or suppliers to track credit, payments, and running balances offline or online."
-                            } else {
-                                "Try clearing the search or filter chips."
-                            }
+                            title = if (parties.isEmpty()) s.startKhatabook else s.noMatchingParties,
+                            subtitle = if (parties.isEmpty()) s.startKhatabookDesc else s.tryClearingSearch
                         )
                     } else {
                         LazyColumn(
@@ -445,7 +457,7 @@ fun LedgerScreen(
                     FilterChip(
                         selected = cashbookFilter == filter,
                         onClick = { cashbookFilter = filter },
-                        label = { Text(filter.label) }
+                        label = { Text(filter.localizedLabel(s)) }
                     )
                 }
             }
@@ -477,8 +489,8 @@ fun LedgerScreen(
 
                     if (filteredTx.isEmpty()) {
                         EmptyLedgerCard(
-                            title = if (transactions.isEmpty()) "No HisabKitab entries yet" else "No matching transactions",
-                            subtitle = "Tap Cash In or Cash Out to log daily expenses, sales, or party settlements."
+                            title = if (transactions.isEmpty()) s.noHisabEntries else s.noMatchingTx,
+                            subtitle = s.tapCashInOutDesc
                         )
                     } else {
                         val todayIso = CalendarDate.today().toIso()
@@ -494,8 +506,8 @@ fun LedgerScreen(
                         ) {
                             grouped.forEach { (dateIso, dayTxs) ->
                                 val dayTitle = when (dateIso) {
-                                    todayIso -> "Today"
-                                    yesterdayIso -> "Yesterday"
+                                    todayIso -> s.todayLabel
+                                    yesterdayIso -> s.yesterdayLabel
                                     else -> CalendarDate.fromIso(dateIso)?.formatDisplay() ?: dateIso
                                 }
                                 val dayNet = dayTxs.sumOf {
@@ -654,6 +666,7 @@ private fun PartyCard(
                 )
             }
 
+            val s = LocalAppStrings.current
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = CurrencyFormatter.formatCents(abs(party.netBalanceCents), currencySymbol),
@@ -668,9 +681,9 @@ private fun PartyCard(
                 )
                 Text(
                     text = when {
-                        party.netBalanceCents > 0L -> "You'll Get"
-                        party.netBalanceCents < 0L -> "You'll Give"
-                        else -> "Settled"
+                        party.netBalanceCents > 0L -> s.youllGetShort
+                        party.netBalanceCents < 0L -> s.youllGiveShort
+                        else -> s.filterSettled
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

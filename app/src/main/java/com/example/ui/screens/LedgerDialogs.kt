@@ -68,6 +68,7 @@ import com.example.domain.CalendarDate
 import com.example.share.ReceiptExportEngine
 import com.example.ui.components.CalendarDatePickerModal
 import com.example.ui.components.ShareStatementSheet
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -81,6 +82,7 @@ fun AddPartyDialog(
     onAddParty: (name: String, phone: String?, category: PartyCategory, notes: String?) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val s = LocalAppStrings.current
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
@@ -89,7 +91,7 @@ fun AddPartyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Khatabook Party") },
+        title = { Text(s.newPartyTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
@@ -98,7 +100,7 @@ fun AddPartyDialog(
                         name = it.take(80)
                         showError = false
                     },
-                    label = { Text("Party / Contact Name*") },
+                    label = { Text(s.partyNameLabel) },
                     placeholder = { Text("e.g., Sharma Traders") },
                     isError = showError && name.trim().isEmpty(),
                     singleLine = true,
@@ -108,7 +110,7 @@ fun AddPartyDialog(
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Account Type", style = MaterialTheme.typography.labelMedium)
+                    Text(s.accountType, style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         PartyCategory.entries.forEach { cat ->
                             FilterChip(
@@ -123,7 +125,7 @@ fun AddPartyDialog(
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it.take(30) },
-                    label = { Text("Phone (Optional)") },
+                    label = { Text(s.phoneOptional) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -132,7 +134,7 @@ fun AddPartyDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it.take(200) },
-                    label = { Text("Notes (Optional)") },
+                    label = { Text(s.notesOptional) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -150,12 +152,12 @@ fun AddPartyDialog(
                 },
                 modifier = Modifier.testTag("confirm_add_party_button")
             ) {
-                Text("Create Party")
+                Text(s.createPartyBtn)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(s.cancelBtn)
             }
         }
     )
@@ -179,6 +181,7 @@ fun AddTransactionSheet(
     ) -> Boolean,
     onDismiss: () -> Unit
 ) {
+    val s = LocalAppStrings.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var txType by remember { mutableStateOf(initialTxType) }
     var amountText by remember { mutableStateOf(prefilledAmount ?: "") }
@@ -201,9 +204,9 @@ fun AddTransactionSheet(
         ) {
             Text(
                 text = if (selectedParty != null) {
-                    "Entry for ${selectedParty!!.name}"
+                    "${selectedParty!!.name}"
                 } else {
-                    "New HisabKitab / Khata Entry"
+                    s.newEntryTitle
                 },
                 style = MaterialTheme.typography.titleLarge
             )
@@ -215,7 +218,7 @@ fun AddTransactionSheet(
                     shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                     modifier = Modifier.testTag("tx_type_gave")
                 ) {
-                    Text(if (selectedParty != null) "You Gave (-)" else "Cash Out (-)")
+                    Text(if (selectedParty != null) s.youGaveMinus else s.cashOutMinus)
                 }
                 SegmentedButton(
                     selected = txType == TxType.GOT,
@@ -223,7 +226,7 @@ fun AddTransactionSheet(
                     shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                     modifier = Modifier.testTag("tx_type_got")
                 ) {
-                    Text(if (selectedParty != null) "You Got (+)" else "Cash In (+)")
+                    Text(if (selectedParty != null) s.youGotPlus else s.cashInPlus)
                 }
             }
 
@@ -235,7 +238,7 @@ fun AddTransactionSheet(
                         amountText = filtered
                     }
                 },
-                label = { Text("Amount ($currencySymbol)") },
+                label = { Text("${s.amountLabel} ($currencySymbol)") },
                 prefix = { Text("$currencySymbol ", fontFamily = JetBrainsMonoFontFamily) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
@@ -247,7 +250,7 @@ fun AddTransactionSheet(
             if (parties.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Link to Khatabook Party (Optional)",
+                        text = s.linkToPartyOptional,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -258,7 +261,7 @@ fun AddTransactionSheet(
                         FilterChip(
                             selected = selectedParty == null,
                             onClick = { selectedParty = null },
-                            label = { Text("Cashbook Only") }
+                            label = { Text(s.cashbookOnly) }
                         )
                         parties.forEach { party ->
                             FilterChip(
@@ -273,7 +276,7 @@ fun AddTransactionSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Category",
+                    text = s.categoryLabel,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -299,7 +302,7 @@ fun AddTransactionSheet(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(200) },
-                    label = { Text("Bill / Item Note") },
+                    label = { Text(s.billItemNoteLabel) },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -352,7 +355,7 @@ fun AddTransactionSheet(
                     .testTag("save_transaction_button")
             ) {
                 Text(
-                    text = if (txType == TxType.GAVE) "Save Entry (You Gave)" else "Save Entry (You Got)",
+                    text = if (txType == TxType.GAVE) s.saveEntryGave else s.saveEntryGot,
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -384,6 +387,7 @@ fun PartyDetailSheet(
     onShowMessage: (String) -> Unit = {},
     onDismiss: () -> Unit
 ) {
+    val s = LocalAppStrings.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var confirmDeleteParty by remember { mutableStateOf(false) }
     var showShareSheet by remember { mutableStateOf(false) }
@@ -457,9 +461,9 @@ fun PartyDetailSheet(
                     Column {
                         Text(
                             text = when {
-                                party.netBalanceCents > 0 -> "You Will Get"
-                                party.netBalanceCents < 0 -> "You Will Give"
-                                else -> "Settled"
+                                party.netBalanceCents > 0 -> s.youWillGet
+                                party.netBalanceCents < 0 -> s.youWillGive
+                                else -> s.filterSettled
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -477,12 +481,12 @@ fun PartyDetailSheet(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = "Gave: ${CurrencyFormatter.formatCents(party.totalGivenCents, currencySymbol)}",
+                            text = "${s.youGaveBtn}: ${CurrencyFormatter.formatCents(party.totalGivenCents, currencySymbol)}",
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = JetBrainsMonoFontFamily
                         )
                         Text(
-                            text = "Got: ${CurrencyFormatter.formatCents(party.totalGotCents, currencySymbol)}",
+                            text = "${s.youGotBtn}: ${CurrencyFormatter.formatCents(party.totalGotCents, currencySymbol)}",
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = JetBrainsMonoFontFamily
                         )
@@ -503,7 +507,7 @@ fun PartyDetailSheet(
                 ) {
                     Icon(Icons.Rounded.ArrowUpward, null, tint = PayableRose, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("You Gave", color = PayableRose)
+                    Text(s.youGaveBtn, color = PayableRose)
                 }
                 Button(
                     onClick = { onAddEntry(TxType.GOT) },
@@ -515,7 +519,7 @@ fun PartyDetailSheet(
                 ) {
                     Icon(Icons.Rounded.ArrowDownward, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("You Got")
+                    Text(s.youGotBtn)
                 }
             }
 
@@ -529,13 +533,13 @@ fun PartyDetailSheet(
             ) {
                 Icon(Icons.Rounded.Share, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Share Statement (WhatsApp / JPG / PDF)")
+                Text(s.shareStatementBtn)
             }
 
             HorizontalDivider()
 
             Text(
-                text = "Party Ledger (${transactions.size})",
+                text = "${s.partyLedgerLabel} (${transactions.size})",
                 style = MaterialTheme.typography.titleSmall
             )
 
@@ -572,7 +576,7 @@ fun PartyDetailSheet(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
-                                            text = if (isGot) "You Got" else "You Gave",
+                                            text = if (isGot) s.youGotBtn else s.youGaveBtn,
                                             style = MaterialTheme.typography.labelLarge,
                                             color = if (isGot) ReceivableEmerald else PayableRose
                                         )
@@ -624,7 +628,7 @@ fun PartyDetailSheet(
     if (confirmDeleteParty) {
         AlertDialog(
             onDismissRequest = { confirmDeleteParty = false },
-            title = { Text("Delete ${party.name}?") },
+            title = { Text("${s.deleteBtn} ${party.name}?") },
             text = { Text("This removes ${party.name} and all ${transactions.size} linked entries from your Khatabook.") },
             confirmButton = {
                 Button(
@@ -634,12 +638,12 @@ fun PartyDetailSheet(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(s.deleteBtn)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDeleteParty = false }) {
-                    Text("Cancel")
+                    Text(s.cancelBtn)
                 }
             }
         )

@@ -55,6 +55,7 @@ import com.example.domain.AngleMode
 import com.example.domain.EvalResult
 import com.example.domain.ScientificCalculatorEngine
 import com.example.overlay.FloatingCalculatorService
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import kotlin.math.roundToInt
 
@@ -64,6 +65,7 @@ fun FloatingMiniCalcOverlay(
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     val context = LocalContext.current
     var offsetX by remember { mutableFloatStateOf(40f) }
     var offsetY by remember { mutableFloatStateOf(200f) }
@@ -143,7 +145,7 @@ fun FloatingMiniCalcOverlay(
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "Mini Calc",
+                            text = s.miniCalcTitle,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -157,7 +159,7 @@ fun FloatingMiniCalcOverlay(
                         ) {
                             Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Over Apps", style = MaterialTheme.typography.labelSmall)
+                            Text(s.overAppsBtn, style = MaterialTheme.typography.labelSmall)
                         }
                         IconButton(
                             onClick = onClose,

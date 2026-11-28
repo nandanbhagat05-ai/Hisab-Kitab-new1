@@ -67,6 +67,7 @@ import com.example.data.CalcHistoryEntry
 import com.example.data.SyncSnapshot
 import com.example.domain.AngleMode
 import com.example.ui.audio.CalculatorSoundPlayer
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.viewmodel.CalculatorUiState
 import com.example.ui.viewmodel.UiState
@@ -259,6 +260,7 @@ private fun CalculatorMainPane(
 ) {
     val haptics = LocalHapticFeedback.current
     val view = LocalView.current
+    val s = LocalAppStrings.current
     val effectiveSci = forcedScientificMode ?: state.scientificExpanded
 
     Column(
@@ -377,7 +379,7 @@ private fun CalculatorMainPane(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "Use in $currencySymbol",
+                                text = "${s.useInPrefix} $currencySymbol",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -454,7 +456,7 @@ private fun CalculatorMainPane(
                     }
 
                     Text(
-                        text = if (state.lastExpression.isNotEmpty()) "${state.lastExpression} =" else "Ready",
+                        text = if (state.lastExpression.isNotEmpty()) "${state.lastExpression} =" else s.ready,
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = JetBrainsMonoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -814,6 +816,7 @@ fun HistoryLogPanel(
     onClearAll: (List<CalcHistoryEntry>) -> Unit,
     onSendToLedger: (String) -> Unit
 ) {
+    val s = LocalAppStrings.current
     Column(modifier = Modifier.fillMaxSize()) {
         val items = (historyState as? UiState.Success)?.data?.items.orEmpty()
         val pendingIds = (historyState as? UiState.Success)?.data?.pendingIds.orEmpty()
@@ -825,13 +828,13 @@ fun HistoryLogPanel(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Calculation History",
+                    text = s.calcHistoryTitle,
                     style = MaterialTheme.typography.titleLarge
                 )
                 Text(
-                    text = "Tap any entry to reuse • Syncs offline",
+                    text = s.calcHistorySubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -841,7 +844,7 @@ fun HistoryLogPanel(
                     onClick = { onClearAll(items) },
                     modifier = Modifier.testTag("clear_calc_history_button")
                 ) {
-                    Text("Clear All")
+                    Text(s.clearAll)
                 }
             }
         }
@@ -850,7 +853,7 @@ fun HistoryLogPanel(
         when (historyState) {
             is UiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Loading history...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("...", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             is UiState.Error -> {
@@ -880,11 +883,11 @@ fun HistoryLogPanel(
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "No calculations yet",
+                            text = s.noCalcYet,
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Evaluate any expression and your tape will sync automatically across devices.",
+                            text = s.noCalcDesc,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -956,7 +959,7 @@ fun HistoryLogPanel(
                                                 onClick = { onUseHistoryItem(entry, false) },
                                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                                             ) {
-                                                Text("Load Expr", style = MaterialTheme.typography.labelSmall)
+                                                Text(s.loadExpr, style = MaterialTheme.typography.labelSmall)
                                             }
                                             val asNum = entry.result.toDoubleOrNull()
                                             if (asNum != null && asNum > 0.0) {
@@ -965,7 +968,7 @@ fun HistoryLogPanel(
                                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                                                 ) {
                                                     Text(
-                                                        "Use in $currencySymbol Khata",
+                                                        "${s.useInPrefix} $currencySymbol (${s.toKhata})",
                                                         style = MaterialTheme.typography.labelSmall
                                                     )
                                                 }

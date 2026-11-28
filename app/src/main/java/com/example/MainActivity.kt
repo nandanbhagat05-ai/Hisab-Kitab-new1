@@ -6,20 +6,25 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,11 +33,13 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -67,7 +75,11 @@ import com.example.data.UserPreferencesRepository
 import com.example.ui.auth.GoogleAuthHelper
 import com.example.ui.components.AccountSettingsDialog
 import com.example.ui.components.FloatingMiniCalcOverlay
+import com.example.ui.components.LanguagePickerDialog
 import com.example.ui.components.SyncStatusChip
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.LocalAppStrings
+import com.example.ui.i18n.stringsFor
 import com.example.ui.screens.CalculatorScreen
 import com.example.ui.screens.DailyLifeHubScreen
 import com.example.ui.screens.DailyLifeTool
@@ -89,15 +101,15 @@ const val ROUTE_DAILY_LIFE = "daily_life"
 
 private data class TopTabDestination(
     val route: String,
-    val labelRes: Int,
+    val labelSelector: (AppStrings) -> String,
     val testTag: String
 )
 
 private val TOP_TABS = listOf(
-    TopTabDestination(ROUTE_BASIC, R.string.tab_basic, "tab_basic"),
-    TopTabDestination(ROUTE_FINANCE, R.string.tab_finance, "tab_finance"),
-    TopTabDestination(ROUTE_STUDENT, R.string.tab_student, "tab_student"),
-    TopTabDestination(ROUTE_DAILY_LIFE, R.string.tab_daily_life, "tab_daily_life")
+    TopTabDestination(ROUTE_BASIC, { it.tabBasic }, "tab_basic"),
+    TopTabDestination(ROUTE_FINANCE, { it.tabFinance }, "tab_finance"),
+    TopTabDestination(ROUTE_STUDENT, { it.tabStudent }, "tab_student"),
+    TopTabDestination(ROUTE_DAILY_LIFE, { it.tabDailyLife }, "tab_daily_life")
 )
 
 class MainActivity : ComponentActivity() {
@@ -173,6 +185,7 @@ fun MainFeatureShell() {
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val currencySymbol by viewModel.currencySymbol.collectAsStateWithLifecycle()
     val calcSoundEnabled by viewModel.calcSoundEnabled.collectAsStateWithLifecycle()
+    val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
     val currencyRates by viewModel.currencyRatesState.collectAsStateWithLifecycle()
     val isRefreshingRates by viewModel.isRefreshingRates.collectAsStateWithLifecycle()
     val calcState by viewModel.calculatorState.collectAsStateWithLifecycle()
@@ -185,6 +198,7 @@ fun MainFeatureShell() {
     val ledgerSummary by viewModel.ledgerSummary.collectAsStateWithLifecycle()
 
     var showAccountDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
     var showMiniCalcOverlay by remember { mutableStateOf(false) }
     var prefilledLedgerAmount by remember { mutableStateOf<String?>(null) }
 
@@ -256,258 +270,303 @@ fun MainFeatureShell() {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            topBar = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        },
-                        actions = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                IconButton(
-                                    onClick = { showMiniCalcOverlay = !showMiniCalcOverlay },
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .testTag("floating_mini_calc_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.PictureInPictureAlt,
-                                        contentDescription = "Open Floating Mini Calculator",
-                                        tint = if (showMiniCalcOverlay) {
-                                            MaterialTheme.colorScheme.tertiary
-                                        } else {
-                                            MaterialTheme.colorScheme.primary
-                                        }
-                                    )
-                                }
-                                SyncStatusChip(
-                                    isOnline = isOnline,
-                                    pendingSyncCount = ledgerSummary.pendingSyncCount,
-                                    isCloudSignedIn = currentUser != null,
-                                    isSyncing = isSyncing,
-                                    onClick = { showAccountDialog = true }
-                                )
-                                IconButton(
-                                    onClick = { showAccountDialog = true },
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .testTag("account_settings_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.AccountCircle,
-                                        contentDescription = "Backup, cloud sync and currency settings",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                }
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.background
-                        )
-                    )
+    val strings = remember(appLanguage) { stringsFor(appLanguage) }
 
-                    PrimaryTabRow(
-                        selectedTabIndex = selectedTabIndex,
-                        containerColor = MaterialTheme.colorScheme.background
-                    ) {
-                        TOP_TABS.forEachIndexed { index, tab ->
-                            Tab(
-                                selected = selectedTabIndex == index,
-                                onClick = { navigateToTab(tab.route) },
-                                text = {
-                                    Text(
-                                        text = stringResource(tab.labelRes),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium
+    CompositionLocalProvider(LocalAppStrings provides strings) {
+        val s = LocalAppStrings.current
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                topBar = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        TopAppBar(
+                            title = {
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            },
+                            actions = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        shape = RoundedCornerShape(50),
+                                        modifier = Modifier
+                                            .testTag("language_picker_button")
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable { showLanguageDialog = true }
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Translate,
+                                                contentDescription = s.languageLabel,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                            Spacer(Modifier.width(3.dp))
+                                            Text(
+                                                text = appLanguage.shortBadge,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = { showMiniCalcOverlay = !showMiniCalcOverlay },
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .testTag("floating_mini_calc_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.PictureInPictureAlt,
+                                            contentDescription = s.miniCalcOpenDesc,
+                                            tint = if (showMiniCalcOverlay) {
+                                                MaterialTheme.colorScheme.tertiary
+                                            } else {
+                                                MaterialTheme.colorScheme.primary
+                                            }
+                                        )
+                                    }
+                                    SyncStatusChip(
+                                        isOnline = isOnline,
+                                        pendingSyncCount = ledgerSummary.pendingSyncCount,
+                                        isCloudSignedIn = currentUser != null,
+                                        isSyncing = isSyncing,
+                                        onClick = { showAccountDialog = true }
                                     )
+                                    IconButton(
+                                        onClick = { showAccountDialog = true },
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .testTag("account_settings_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.AccountCircle,
+                                            contentDescription = s.settingsTitle,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(26.dp)
+                                        )
+                                    }
+                                }
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.background
+                            )
+                        )
+
+                        PrimaryTabRow(
+                            selectedTabIndex = selectedTabIndex,
+                            containerColor = MaterialTheme.colorScheme.background
+                        ) {
+                            TOP_TABS.forEachIndexed { index, tab ->
+                                Tab(
+                                    selected = selectedTabIndex == index,
+                                    onClick = { navigateToTab(tab.route) },
+                                    text = {
+                                        Text(
+                                            text = tab.labelSelector(s),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    modifier = Modifier.testTag(tab.testTag)
+                                )
+                            }
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                ) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = ROUTE_BASIC,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        composable(ROUTE_BASIC) {
+                            CalculatorScreen(
+                                state = calcState,
+                                historyState = calcHistoryState,
+                                currencySymbol = currencySymbol,
+                                soundEnabled = calcSoundEnabled,
+                                onToggleSound = viewModel::toggleCalcSound,
+                                onInput = viewModel::onCalcInput,
+                                onReciprocal = viewModel::onReciprocalInput,
+                                onToggleSign = viewModel::onToggleSign,
+                                onBackspace = viewModel::onBackspace,
+                                onClear = viewModel::onClear,
+                                onEvaluate = viewModel::onEvaluateAndSave,
+                                onToggleAngleMode = viewModel::onToggleAngleMode,
+                                onToggleScientific = viewModel::onToggleScientific,
+                                onMemoryClear = viewModel::onMemoryClear,
+                                onMemoryRecall = viewModel::onMemoryRecall,
+                                onMemoryAdd = viewModel::onMemoryAdd,
+                                onMemorySubtract = viewModel::onMemorySubtract,
+                                onUseHistoryItem = viewModel::onUseHistoryItem,
+                                onDeleteHistoryEntry = viewModel::onDeleteHistoryEntry,
+                                onClearHistory = viewModel::onClearHistory,
+                                onSendResultToLedger = { amountStr ->
+                                    prefilledLedgerAmount = amountStr
+                                    selectedFinanceTool = FinanceTool.KHATA
+                                    navigateToTab(ROUTE_FINANCE)
                                 },
-                                modifier = Modifier.testTag(tab.testTag)
+                                forcedScientificMode = false
+                            )
+                        }
+
+                        composable(ROUTE_FINANCE) {
+                            FinanceHubScreen(
+                                selectedTool = selectedFinanceTool,
+                                onSelectTool = { selectedFinanceTool = it },
+                                summary = ledgerSummary,
+                                partiesState = partiesState,
+                                transactionsState = transactionsState,
+                                schedulesState = schedulesState,
+                                cashCounts = cashCounts,
+                                cashTargetRaw = cashTargetRaw,
+                                isOnline = isOnline,
+                                isCloudSignedIn = currentUser != null,
+                                isSyncing = isSyncing,
+                                currencySymbol = currencySymbol,
+                                prefilledAmountFromCalc = prefilledLedgerAmount,
+                                onConsumePrefilledAmount = { prefilledLedgerAmount = null },
+                                onSendToKhata = { amountStr ->
+                                    prefilledLedgerAmount = amountStr
+                                    selectedFinanceTool = FinanceTool.KHATA
+                                },
+                                onSendToCalculator = { amountStr ->
+                                    viewModel.loadValueIntoCalculator(amountStr)
+                                    navigateToTab(ROUTE_BASIC)
+                                },
+                                onOpenSyncSettings = { showAccountDialog = true },
+                                onAddParty = viewModel::addParty,
+                                onDeleteParty = viewModel::deleteParty,
+                                onAddTransaction = viewModel::addTransaction,
+                                onDeleteTransaction = viewModel::deleteTransaction,
+                                onCashCountChange = viewModel::onCashCountChanged,
+                                onCashIncrement = viewModel::onIncrementCashDenom,
+                                onCashTargetChange = viewModel::onCashTargetChanged,
+                                onCashReset = viewModel::onResetCashCounter,
+                                onAddSchedule = viewModel::addPaymentSchedule,
+                                onMarkSchedulePaid = viewModel::markSchedulePaid,
+                                onDeleteSchedule = viewModel::deleteSchedule,
+                                onShowMessage = viewModel::emitMessage
+                            )
+                        }
+
+                        composable(ROUTE_STUDENT) {
+                            StudentHubScreen(
+                                selectedTool = selectedStudentTool,
+                                onSelectTool = { selectedStudentTool = it },
+                                calcState = calcState,
+                                calcHistoryState = calcHistoryState,
+                                currencySymbol = currencySymbol,
+                                soundEnabled = calcSoundEnabled,
+                                onToggleSound = viewModel::toggleCalcSound,
+                                onCalcInput = viewModel::onCalcInput,
+                                onReciprocal = viewModel::onReciprocalInput,
+                                onToggleSign = viewModel::onToggleSign,
+                                onBackspace = viewModel::onBackspace,
+                                onClear = viewModel::onClear,
+                                onEvaluate = viewModel::onEvaluateAndSave,
+                                onToggleAngleMode = viewModel::onToggleAngleMode,
+                                onMemoryClear = viewModel::onMemoryClear,
+                                onMemoryRecall = viewModel::onMemoryRecall,
+                                onMemoryAdd = viewModel::onMemoryAdd,
+                                onMemorySubtract = viewModel::onMemorySubtract,
+                                onUseHistoryItem = viewModel::onUseHistoryItem,
+                                onDeleteHistoryEntry = viewModel::onDeleteHistoryEntry,
+                                onClearHistory = viewModel::onClearHistory,
+                                onSendResultToLedger = { amountStr ->
+                                    prefilledLedgerAmount = amountStr
+                                    selectedFinanceTool = FinanceTool.KHATA
+                                    navigateToTab(ROUTE_FINANCE)
+                                }
+                            )
+                        }
+
+                        composable(ROUTE_DAILY_LIFE) {
+                            DailyLifeHubScreen(
+                                selectedTool = selectedDailyTool,
+                                onSelectTool = { selectedDailyTool = it },
+                                appLanguage = appLanguage,
+                                summary = ledgerSummary,
+                                transactionsState = transactionsState,
+                                currencySymbol = currencySymbol,
+                                currencyRates = currencyRates,
+                                isRefreshingRates = isRefreshingRates,
+                                onRefreshCurrencyRates = viewModel::refreshCurrencyRates,
+                                onSaveQuickHisaab = viewModel::saveQuickHisaab,
+                                onDeleteTransaction = viewModel::deleteTransaction,
+                                onShowMessage = viewModel::emitMessage
                             )
                         }
                     }
                 }
             }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-            ) {
-                NavHost(
-                    navController = navController,
-                    startDestination = ROUTE_BASIC,
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    composable(ROUTE_BASIC) {
-                        CalculatorScreen(
-                            state = calcState,
-                            historyState = calcHistoryState,
-                            currencySymbol = currencySymbol,
-                            soundEnabled = calcSoundEnabled,
-                            onToggleSound = viewModel::toggleCalcSound,
-                            onInput = viewModel::onCalcInput,
-                            onReciprocal = viewModel::onReciprocalInput,
-                            onToggleSign = viewModel::onToggleSign,
-                            onBackspace = viewModel::onBackspace,
-                            onClear = viewModel::onClear,
-                            onEvaluate = viewModel::onEvaluateAndSave,
-                            onToggleAngleMode = viewModel::onToggleAngleMode,
-                            onToggleScientific = viewModel::onToggleScientific,
-                            onMemoryClear = viewModel::onMemoryClear,
-                            onMemoryRecall = viewModel::onMemoryRecall,
-                            onMemoryAdd = viewModel::onMemoryAdd,
-                            onMemorySubtract = viewModel::onMemorySubtract,
-                            onUseHistoryItem = viewModel::onUseHistoryItem,
-                            onDeleteHistoryEntry = viewModel::onDeleteHistoryEntry,
-                            onClearHistory = viewModel::onClearHistory,
-                            onSendResultToLedger = { amountStr ->
-                                prefilledLedgerAmount = amountStr
-                                selectedFinanceTool = FinanceTool.KHATA
-                                navigateToTab(ROUTE_FINANCE)
-                            },
-                            forcedScientificMode = false
-                        )
-                    }
 
-                    composable(ROUTE_FINANCE) {
-                        FinanceHubScreen(
-                            selectedTool = selectedFinanceTool,
-                            onSelectTool = { selectedFinanceTool = it },
-                            summary = ledgerSummary,
-                            partiesState = partiesState,
-                            transactionsState = transactionsState,
-                            schedulesState = schedulesState,
-                            cashCounts = cashCounts,
-                            cashTargetRaw = cashTargetRaw,
-                            isOnline = isOnline,
-                            isCloudSignedIn = currentUser != null,
-                            isSyncing = isSyncing,
-                            currencySymbol = currencySymbol,
-                            prefilledAmountFromCalc = prefilledLedgerAmount,
-                            onConsumePrefilledAmount = { prefilledLedgerAmount = null },
-                            onSendToKhata = { amountStr ->
-                                prefilledLedgerAmount = amountStr
-                                selectedFinanceTool = FinanceTool.KHATA
-                            },
-                            onSendToCalculator = { amountStr ->
-                                viewModel.loadValueIntoCalculator(amountStr)
-                                navigateToTab(ROUTE_BASIC)
-                            },
-                            onOpenSyncSettings = { showAccountDialog = true },
-                            onAddParty = viewModel::addParty,
-                            onDeleteParty = viewModel::deleteParty,
-                            onAddTransaction = viewModel::addTransaction,
-                            onDeleteTransaction = viewModel::deleteTransaction,
-                            onCashCountChange = viewModel::onCashCountChanged,
-                            onCashIncrement = viewModel::onIncrementCashDenom,
-                            onCashTargetChange = viewModel::onCashTargetChanged,
-                            onCashReset = viewModel::onResetCashCounter,
-                            onAddSchedule = viewModel::addPaymentSchedule,
-                            onMarkSchedulePaid = viewModel::markSchedulePaid,
-                            onDeleteSchedule = viewModel::deleteSchedule,
-                            onShowMessage = viewModel::emitMessage
-                        )
-                    }
-
-                    composable(ROUTE_STUDENT) {
-                        StudentHubScreen(
-                            selectedTool = selectedStudentTool,
-                            onSelectTool = { selectedStudentTool = it },
-                            calcState = calcState,
-                            calcHistoryState = calcHistoryState,
-                            currencySymbol = currencySymbol,
-                            soundEnabled = calcSoundEnabled,
-                            onToggleSound = viewModel::toggleCalcSound,
-                            onCalcInput = viewModel::onCalcInput,
-                            onReciprocal = viewModel::onReciprocalInput,
-                            onToggleSign = viewModel::onToggleSign,
-                            onBackspace = viewModel::onBackspace,
-                            onClear = viewModel::onClear,
-                            onEvaluate = viewModel::onEvaluateAndSave,
-                            onToggleAngleMode = viewModel::onToggleAngleMode,
-                            onMemoryClear = viewModel::onMemoryClear,
-                            onMemoryRecall = viewModel::onMemoryRecall,
-                            onMemoryAdd = viewModel::onMemoryAdd,
-                            onMemorySubtract = viewModel::onMemorySubtract,
-                            onUseHistoryItem = viewModel::onUseHistoryItem,
-                            onDeleteHistoryEntry = viewModel::onDeleteHistoryEntry,
-                            onClearHistory = viewModel::onClearHistory,
-                            onSendResultToLedger = { amountStr ->
-                                prefilledLedgerAmount = amountStr
-                                selectedFinanceTool = FinanceTool.KHATA
-                                navigateToTab(ROUTE_FINANCE)
-                            }
-                        )
-                    }
-
-                    composable(ROUTE_DAILY_LIFE) {
-                        DailyLifeHubScreen(
-                            selectedTool = selectedDailyTool,
-                            onSelectTool = { selectedDailyTool = it },
-                            summary = ledgerSummary,
-                            transactionsState = transactionsState,
-                            currencySymbol = currencySymbol,
-                            currencyRates = currencyRates,
-                            isRefreshingRates = isRefreshingRates,
-                            onRefreshCurrencyRates = viewModel::refreshCurrencyRates,
-                            onSaveQuickHisaab = viewModel::saveQuickHisaab,
-                            onDeleteTransaction = viewModel::deleteTransaction,
-                            onShowMessage = viewModel::emitMessage
-                        )
-                    }
-                }
+            if (showMiniCalcOverlay) {
+                FloatingMiniCalcOverlay(
+                    onClose = { showMiniCalcOverlay = false },
+                    onShowMessage = viewModel::emitMessage
+                )
             }
         }
 
-        if (showMiniCalcOverlay) {
-            FloatingMiniCalcOverlay(
-                onClose = { showMiniCalcOverlay = false },
-                onShowMessage = viewModel::emitMessage
+        if (showLanguageDialog) {
+            LanguagePickerDialog(
+                currentLanguage = appLanguage,
+                onSelectLanguage = {
+                    viewModel.setAppLanguage(it)
+                    showLanguageDialog = false
+                },
+                onDismiss = { showLanguageDialog = false }
             )
         }
-    }
 
-    if (showAccountDialog) {
-        AccountSettingsDialog(
-            userEmail = currentUser?.email,
-            userName = currentUser?.displayName,
-            isCloudSignedIn = currentUser != null,
-            isOnline = isOnline,
-            isSyncing = isSyncing,
-            currentCurrency = currencySymbol,
-            onSelectCurrency = viewModel::setCurrencySymbol,
-            onCloudSignInSuccess = {
-                currentUser = if (firebaseReady) Firebase.auth.currentUser else null
-                viewModel.triggerCloudSync(showToast = true)
-            },
-            onSyncNow = { viewModel.triggerCloudSync(showToast = true) },
-            onSignOut = {
-                GoogleAuthHelper.signOut(context, credentialManager, scope) {
-                    currentUser = null
-                }
-            },
-            onExportBackup = {
-                showAccountDialog = false
-                exportBackupLauncher.launch("hisabcalc_backup.json")
-            },
-            onImportBackup = {
-                showAccountDialog = false
-                importBackupLauncher.launch(arrayOf("application/json", "*/*"))
-            },
-            onDismiss = { showAccountDialog = false }
-        )
+        if (showAccountDialog) {
+            AccountSettingsDialog(
+                userEmail = currentUser?.email,
+                userName = currentUser?.displayName,
+                isCloudSignedIn = currentUser != null,
+                isOnline = isOnline,
+                isSyncing = isSyncing,
+                currentCurrency = currencySymbol,
+                onSelectCurrency = viewModel::setCurrencySymbol,
+                currentLanguage = appLanguage,
+                onSelectLanguage = viewModel::setAppLanguage,
+                onCloudSignInSuccess = {
+                    currentUser = if (firebaseReady) Firebase.auth.currentUser else null
+                    viewModel.triggerCloudSync(showToast = true)
+                },
+                onSyncNow = { viewModel.triggerCloudSync(showToast = true) },
+                onSignOut = {
+                    GoogleAuthHelper.signOut(context, credentialManager, scope) {
+                        currentUser = null
+                    }
+                },
+                onExportBackup = {
+                    showAccountDialog = false
+                    exportBackupLauncher.launch("hisabcalc_backup.json")
+                },
+                onImportBackup = {
+                    showAccountDialog = false
+                    importBackupLauncher.launch(arrayOf("application/json", "*/*"))
+                },
+                onDismiss = { showAccountDialog = false }
+            )
+        }
     }
 }

@@ -65,7 +65,6 @@ object CashDenominationEngine {
             CashDenomination(10L, "10p", isCoin = true)
         )
         else -> listOf(
-            CashDenomination(200000L, "₹2000"),
             CashDenomination(50000L, "₹500"),
             CashDenomination(20000L, "₹200"),
             CashDenomination(10000L, "₹100"),

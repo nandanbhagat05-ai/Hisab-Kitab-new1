@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.AngleMode
+import com.example.ui.i18n.AppLanguage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -21,6 +22,7 @@ class UserPreferencesRepository(private val context: Context) {
         val ANGLE_MODE = stringPreferencesKey("angle_mode")
         val CALC_SOUND_ENABLED = booleanPreferencesKey("calc_sound_enabled")
         val CURRENCY_RATES_CACHE = stringPreferencesKey("currency_rates_cache")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 
     val currencySymbol: Flow<String> = appContext.dataStore.data.map { prefs ->
@@ -38,6 +40,10 @@ class UserPreferencesRepository(private val context: Context) {
 
     val currencyRatesCache: Flow<CurrencyRatesSnapshot> = appContext.dataStore.data.map { prefs ->
         CurrencyRateService.parseRatesCache(prefs[Keys.CURRENCY_RATES_CACHE])
+    }
+
+    val appLanguage: Flow<AppLanguage> = appContext.dataStore.data.map { prefs ->
+        AppLanguage.fromCode(prefs[Keys.APP_LANGUAGE])
     }
 
     suspend fun setCurrencySymbol(symbol: String) {
@@ -63,6 +69,12 @@ class UserPreferencesRepository(private val context: Context) {
         val encoded = CurrencyRateService.serializeRatesCache(snapshot)
         appContext.dataStore.edit { prefs ->
             prefs[Keys.CURRENCY_RATES_CACHE] = encoded
+        }
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        appContext.dataStore.edit { prefs ->
+            prefs[Keys.APP_LANGUAGE] = language.code
         }
     }
 }

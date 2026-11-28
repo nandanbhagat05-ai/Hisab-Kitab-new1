@@ -68,6 +68,7 @@ import com.example.domain.DateAndAgeEngine
 import com.example.domain.ScheduleFrequency
 import com.example.ui.components.CalendarDatePickerModal
 import com.example.ui.components.ClickableDateField
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -93,6 +94,7 @@ fun ScheduleScreen(
     onDeleteSchedule: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     var selectedTool by remember { mutableIntStateOf(0) } // 0 = Recurring Dues, 1 = Date Calc, 2 = Age Calc
     var showCreateScheduleSheet by remember { mutableStateOf(false) }
 
@@ -113,7 +115,7 @@ fun ScheduleScreen(
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
                 modifier = Modifier.testTag("tool_recurring_dues")
             ) {
-                Text("Schedules")
+                Text(s.schedulesTab)
             }
             SegmentedButton(
                 selected = selectedTool == 1,
@@ -121,7 +123,7 @@ fun ScheduleScreen(
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
                 modifier = Modifier.testTag("tool_date_calc")
             ) {
-                Text("Date Calc")
+                Text(s.dateCalcTab)
             }
             SegmentedButton(
                 selected = selectedTool == 2,
@@ -129,7 +131,7 @@ fun ScheduleScreen(
                 shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
                 modifier = Modifier.testTag("tool_age_calc")
             ) {
-                Text("Age Calc")
+                Text(s.ageCalcTab)
             }
         }
 
@@ -211,6 +213,7 @@ private fun RecurringSchedulesPane(
     onDelete: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(
             onClick = onOpenCreate,
@@ -222,7 +225,7 @@ private fun RecurringSchedulesPane(
         ) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(8.dp))
-            Text("Plan Recurring Payment Schedule")
+            Text(s.planRecurringBtn)
         }
 
         when (schedulesState) {
@@ -257,7 +260,7 @@ private fun RecurringSchedulesPane(
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(44.dp)
                             )
-                            Text("No recurring schedules yet", style = MaterialTheme.typography.titleMedium)
+                            Text(s.noSchedulesYet, style = MaterialTheme.typography.titleMedium)
                             Text(
                                 text = "Set up EMIs, shop rent, supplier payouts, or customer collections with automatic next-due date calculation and one-tap HisabKitab logging.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -395,7 +398,7 @@ private fun RecurringSchedulesPane(
                                                 Icon(Icons.Rounded.CheckCircle, null, modifier = Modifier.size(16.dp))
                                                 Spacer(Modifier.size(6.dp))
                                                 Text(
-                                                    text = if (isReceivable) "Mark Received & Log" else "Mark Paid & Log",
+                                                    text = if (isReceivable) s.markReceivedLog else s.markPaidLog,
                                                     style = MaterialTheme.typography.labelMedium
                                                 )
                                             }
@@ -659,6 +662,7 @@ private fun CreateScheduleSheet(
 
 @Composable
 fun DateCalculatorPane(modifier: Modifier = Modifier) {
+    val s = LocalAppStrings.current
     val today = remember { CalendarDate.today() }
     var startDate by remember { mutableStateOf(today) }
     var endDate by remember { mutableStateOf(DateAndAgeEngine.addMonths(today, 1)) }
@@ -710,7 +714,7 @@ fun DateCalculatorPane(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(Icons.Rounded.DateRange, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Date Difference & Business Days", style = MaterialTheme.typography.titleMedium)
+                    Text(s.dateDiffTitle, style = MaterialTheme.typography.titleMedium)
                 }
 
                 Row(
@@ -718,14 +722,14 @@ fun DateCalculatorPane(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     ClickableDateField(
-                        label = "Start Date",
+                        label = s.startDate,
                         date = startDate,
                         onClick = { pickingStart = true },
                         modifier = Modifier.weight(1f),
                         testTag = "diff_start_date"
                     )
                     ClickableDateField(
-                        label = "End Date",
+                        label = s.endDate,
                         date = endDate,
                         onClick = { pickingStart = false },
                         modifier = Modifier.weight(1f),
@@ -770,10 +774,10 @@ fun DateCalculatorPane(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Add / Subtract Duration (Due Date Finder)", style = MaterialTheme.typography.titleMedium)
+                Text(s.addSubDuration, style = MaterialTheme.typography.titleMedium)
 
                 ClickableDateField(
-                    label = "Reference Date",
+                    label = s.referenceDate,
                     date = offsetBaseDate,
                     onClick = { pickingOffsetBase = true },
                     modifier = Modifier.fillMaxWidth()
@@ -837,7 +841,7 @@ fun DateCalculatorPane(modifier: Modifier = Modifier) {
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            text = "Target Date",
+                            text = s.targetDate,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -880,6 +884,7 @@ fun DateCalculatorPane(modifier: Modifier = Modifier) {
 
 @Composable
 fun AgeCalculatorPane(modifier: Modifier = Modifier) {
+    val s = LocalAppStrings.current
     val today = remember { CalendarDate.today() }
     var birthDate by remember { mutableStateOf(CalendarDate(1998, 5, 15)) }
     var asOfDate by remember { mutableStateOf(today) }
@@ -910,7 +915,7 @@ fun AgeCalculatorPane(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(Icons.Rounded.Cake, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Exact Age & Milestone Calculator", style = MaterialTheme.typography.titleMedium)
+                    Text(s.ageTitle, style = MaterialTheme.typography.titleMedium)
                 }
 
                 Row(
@@ -918,14 +923,14 @@ fun AgeCalculatorPane(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     ClickableDateField(
-                        label = "Date of Birth",
+                        label = s.dateOfBirth,
                         date = birthDate,
                         onClick = { pickingBirth = true },
                         modifier = Modifier.weight(1f),
                         testTag = "age_birth_date"
                     )
                     ClickableDateField(
-                        label = "As Of Date",
+                        label = s.asOfDate,
                         date = asOfDate,
                         onClick = { pickingBirth = false },
                         modifier = Modifier.weight(1f),
@@ -957,7 +962,7 @@ fun AgeCalculatorPane(modifier: Modifier = Modifier) {
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "Exact Age",
+                                text = s.exactAge,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -978,17 +983,17 @@ fun AgeCalculatorPane(modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         StatMiniCard(
-                            label = "Total Months",
+                            label = s.totalMonths,
                             value = "${age.totalMonths}",
                             modifier = Modifier.weight(1f)
                         )
                         StatMiniCard(
-                            label = "Total Weeks",
+                            label = s.totalWeeks,
                             value = "${age.totalWeeks}",
                             modifier = Modifier.weight(1f)
                         )
                         StatMiniCard(
-                            label = "Total Days",
+                            label = s.totalDays,
                             value = "${age.totalDays}",
                             modifier = Modifier.weight(1f)
                         )
@@ -1006,7 +1011,7 @@ fun AgeCalculatorPane(modifier: Modifier = Modifier) {
                         ) {
                             Column {
                                 Text(
-                                    text = "Next Birthday",
+                                    text = s.nextBirthday,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer
                                 )

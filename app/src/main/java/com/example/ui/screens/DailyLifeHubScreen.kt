@@ -79,6 +79,9 @@ import com.example.domain.ScientificCalculatorEngine
 import com.example.domain.VoiceMathParser
 import com.example.share.ReceiptExportEngine
 import com.example.ui.components.ShareStatementSheet
+import com.example.ui.i18n.AppLanguage
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -89,13 +92,20 @@ import java.util.Locale
 enum class DailyLifeTool(val label: String) {
     HISAAB_BOOK("Hisaab Book"),
     VOICE_CALC("Voice Calc"),
-    CURRENCY("Currency Converter")
+    CURRENCY("Currency Converter");
+
+    fun localizedLabel(s: AppStrings): String = when (this) {
+        HISAAB_BOOK -> s.toolHisaabBook
+        VOICE_CALC -> s.toolVoiceCalc
+        CURRENCY -> s.toolCurrency
+    }
 }
 
 @Composable
 fun DailyLifeHubScreen(
     selectedTool: DailyLifeTool,
     onSelectTool: (DailyLifeTool) -> Unit,
+    appLanguage: AppLanguage = AppLanguage.ENGLISH,
     summary: LedgerSummary,
     transactionsState: UiState<SyncSnapshot<LedgerTransaction>>,
     currencySymbol: String,
@@ -107,6 +117,7 @@ fun DailyLifeHubScreen(
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -119,7 +130,7 @@ fun DailyLifeHubScreen(
                 FilterChip(
                     selected = selectedTool == tool,
                     onClick = { onSelectTool(tool) },
-                    label = { Text(tool.label) },
+                    label = { Text(tool.localizedLabel(s)) },
                     modifier = Modifier.testTag("daily_tool_${tool.name.lowercase()}")
                 )
             }
@@ -136,6 +147,7 @@ fun DailyLifeHubScreen(
                     onShowMessage = onShowMessage
                 )
                 DailyLifeTool.VOICE_CALC -> VoiceCalculatorPane(
+                    appLanguage = appLanguage,
                     currencySymbol = currencySymbol,
                     onSaveToHisaabBook = { note, amt ->
                         if (onSaveQuickHisaab(note, amt, false)) {
@@ -163,6 +175,7 @@ private fun HisaabBookPane(
     onDeleteTransaction: (LedgerTransaction) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
+    val s = LocalAppStrings.current
     var noteText by remember { mutableStateOf("") }
     var amountText by remember { mutableStateOf("") }
     var isCashIn by remember { mutableStateOf(false) }
@@ -193,7 +206,7 @@ private fun HisaabBookPane(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.EditNote, null, tint = MaterialTheme.colorScheme.primary)
-                        Text("Quick Hisaab Book", style = MaterialTheme.typography.titleMedium)
+                        Text(s.quickHisaabBookTitle, style = MaterialTheme.typography.titleMedium)
                     }
                     OutlinedButton(
                         onClick = { showShareSheet = true },
@@ -201,7 +214,7 @@ private fun HisaabBookPane(
                     ) {
                         Icon(Icons.Rounded.Share, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("Share")
+                        Text(s.shareBtn)
                     }
                 }
 
@@ -210,12 +223,12 @@ private fun HisaabBookPane(
                         selected = !isCashIn,
                         onClick = { isCashIn = false },
                         shape = SegmentedButtonDefaults.itemShape(0, 2)
-                    ) { Text("Kharch (Out)") }
+                    ) { Text(s.kharchOut) }
                     SegmentedButton(
                         selected = isCashIn,
                         onClick = { isCashIn = true },
                         shape = SegmentedButtonDefaults.itemShape(1, 2)
-                    ) { Text("Aamdani (In)") }
+                    ) { Text(s.aamdaniIn) }
                 }
 
                 Row(
@@ -235,7 +248,7 @@ private fun HisaabBookPane(
                     OutlinedTextField(
                         value = noteText,
                         onValueChange = { noteText = it.take(80) },
-                        label = { Text("Note (e.g. Bijli bill)") },
+                        label = { Text(s.noteHint) },
                         singleLine = true,
                         modifier = Modifier.weight(1.3f).testTag("hisaab_note_input")
                     )
@@ -245,7 +258,7 @@ private fun HisaabBookPane(
                             val clean = raw.filter { it.isDigit() || it == '.' }
                             if (clean.count { it == '.' } <= 1) amountText = clean
                         },
-                        label = { Text("Amt ($currencySymbol)") },
+                        label = { Text("${s.amtShortLabel} ($currencySymbol)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(0.9f).testTag("hisaab_amount_input")
@@ -264,7 +277,7 @@ private fun HisaabBookPane(
                 ) {
                     Icon(Icons.Rounded.BookmarkAdd, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(8.dp))
-                    Text("Save to Hisaab Book")
+                    Text(s.saveHisaabBookBtn)
                 }
             }
         }
@@ -276,7 +289,7 @@ private fun HisaabBookPane(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "No notes saved yet. Add daily items like \"Bijli bill - 850\" above!",
+                    text = s.noHisaabNotes,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)
@@ -345,11 +358,13 @@ private fun HisaabBookPane(
 
 @Composable
 private fun VoiceCalculatorPane(
+    appLanguage: AppLanguage,
     currencySymbol: String,
     onSaveToHisaabBook: (note: String, amount: String) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val s = LocalAppStrings.current
     var spokenText by remember { mutableStateOf("1200 ka 10% discount") }
     var isListening by remember { mutableStateOf(false) }
 
@@ -357,10 +372,14 @@ private fun VoiceCalculatorPane(
         var engine: TextToSpeech? = null
         engine = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                engine?.language = Locale.US
+                engine?.language = Locale.forLanguageTag(appLanguage.speechLocaleTag)
             }
         }
         engine
+    }
+    DisposableEffect(appLanguage) {
+        tts.language = Locale.forLanguageTag(appLanguage.speechLocaleTag)
+        onDispose { }
     }
     DisposableEffect(Unit) {
         onDispose { tts.shutdown() }
@@ -405,7 +424,7 @@ private fun VoiceCalculatorPane(
         } else {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, appLanguage.speechLocaleTag)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_PROMPT, "Bolo: 1200 ka 10% discount")
             }
@@ -440,9 +459,9 @@ private fun VoiceCalculatorPane(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Voice Calculator (Hindi + English)", style = MaterialTheme.typography.titleMedium)
+                Text(s.voiceCalcTitle, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "Bolo ya likho: \"1200 ka 10% discount\", \"500 me 18% gst jodo\", \"250 guna 4\"",
+                    text = s.voiceCalcSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -465,13 +484,13 @@ private fun VoiceCalculatorPane(
                 ) {
                     Icon(if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic, null)
                     Spacer(Modifier.size(8.dp))
-                    Text(if (isListening) "Listening... Tap to Stop" else "Tap Mic & Speak")
+                    Text(if (isListening) s.listeningTapStop else s.tapMicSpeak)
                 }
 
                 OutlinedTextField(
                     value = spokenText,
                     onValueChange = { spokenText = it },
-                    label = { Text("Spoken / Typed Query") },
+                    label = { Text(s.spokenQueryLabel) },
                     singleLine = false,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth().testTag("voice_text_input")
@@ -550,7 +569,7 @@ private fun VoiceCalculatorPane(
                     ) {
                         Icon(Icons.Rounded.BookmarkAdd, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(8.dp))
-                        Text("Save Result to Hisaab Book")
+                        Text(s.saveResultHisaabBtn)
                     }
                 }
             }
@@ -565,6 +584,7 @@ private fun CurrencyConverterPane(
     isRefreshing: Boolean,
     onRefresh: () -> Unit
 ) {
+    val s = LocalAppStrings.current
     var amountText by remember { mutableStateOf("100") }
     var fromCode by remember { mutableStateOf("USD") }
     var toCode by remember { mutableStateOf("INR") }
@@ -596,7 +616,7 @@ private fun CurrencyConverterPane(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.CurrencyExchange, null, tint = MaterialTheme.colorScheme.primary)
-                        Text("Currency Converter", style = MaterialTheme.typography.titleMedium)
+                        Text(s.currencyConverterTitle, style = MaterialTheme.typography.titleMedium)
                     }
                     OutlinedButton(
                         onClick = onRefresh,
@@ -610,7 +630,7 @@ private fun CurrencyConverterPane(
                             Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(16.dp))
                         }
                         Spacer(Modifier.size(6.dp))
-                        Text("Live Rate")
+                        Text(s.liveRateBtn)
                     }
                 }
 
@@ -626,13 +646,13 @@ private fun CurrencyConverterPane(
                         val clean = raw.filter { it.isDigit() || it == '.' }
                         if (clean.count { it == '.' } <= 1) amountText = clean
                     },
-                    label = { Text("Amount ($fromCode)") },
+                    label = { Text("${s.amountLabel} ($fromCode)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("currency_amount_input")
                 )
 
-                Text("From", style = MaterialTheme.typography.labelMedium)
+                Text(s.fromCurrency, style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -651,7 +671,7 @@ private fun CurrencyConverterPane(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("To", style = MaterialTheme.typography.labelMedium)
+                    Text(s.toCurrency, style = MaterialTheme.typography.labelMedium)
                     IconButton(onClick = {
                         val tmp = fromCode
                         fromCode = toCode
@@ -692,7 +712,7 @@ private fun CurrencyConverterPane(
                 }
 
                 HorizontalDivider()
-                Text("All Currencies Comparison", style = MaterialTheme.typography.labelMedium)
+                Text(s.allCurrenciesComparison, style = MaterialTheme.typography.labelMedium)
                 CurrencyRateService.SUPPORTED_CURRENCIES.filter { it.code != fromCode }.forEach { target ->
                     val valInTarget = CurrencyRateService.convert(amount, fromCode, target.code, snapshot.ratesFromUsd)
                     Row(

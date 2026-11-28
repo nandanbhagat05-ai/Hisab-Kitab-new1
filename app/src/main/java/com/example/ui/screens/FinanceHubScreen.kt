@@ -23,6 +23,8 @@ import com.example.data.SyncSnapshot
 import com.example.data.TxType
 import com.example.domain.CalendarDate
 import com.example.domain.ScheduleFrequency
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.viewmodel.LedgerSummary
 import com.example.ui.viewmodel.UiState
 
@@ -33,7 +35,17 @@ enum class FinanceTool(val label: String) {
     DISCOUNT_PROFIT("Discount & Profit"),
     EMI_SIP_FD("EMI / SIP / FD"),
     SPLIT_BILL("Split Bill"),
-    SCHEDULES("Schedules")
+    SCHEDULES("Schedules");
+
+    fun localizedLabel(s: AppStrings): String = when (this) {
+        KHATA -> s.toolKhata
+        CASH_COUNT -> s.toolCashCount
+        GST -> s.toolGst
+        DISCOUNT_PROFIT -> s.toolDiscountProfit
+        EMI_SIP_FD -> s.toolEmiSipFd
+        SPLIT_BILL -> s.toolSplitBill
+        SCHEDULES -> s.toolSchedules
+    }
 }
 
 @Composable
@@ -70,6 +82,7 @@ fun FinanceHubScreen(
     modifier: Modifier = Modifier
 ) {
     val partyList = (partiesState as? UiState.Success)?.data?.items.orEmpty()
+    val s = LocalAppStrings.current
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -83,7 +96,7 @@ fun FinanceHubScreen(
                 FilterChip(
                     selected = selectedTool == tool,
                     onClick = { onSelectTool(tool) },
-                    label = { Text(tool.label) },
+                    label = { Text(tool.localizedLabel(s)) },
                     modifier = Modifier.testTag("finance_tool_${tool.name.lowercase()}")
                 )
             }

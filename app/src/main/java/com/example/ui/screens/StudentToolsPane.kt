@@ -43,11 +43,13 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.ScientificCalculatorEngine
 import com.example.domain.StudentToolsEngine
 import com.example.domain.UnitCategory
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import kotlin.math.abs
 
 @Composable
 fun EquationSolverPane(modifier: Modifier = Modifier) {
+    val s = LocalAppStrings.current
     var mode by remember { mutableIntStateOf(0) } // 0 = Linear string, 1 = Quadratic
     var linearInput by remember { mutableStateOf("2x + 5 = 15") }
 
@@ -83,7 +85,7 @@ fun EquationSolverPane(modifier: Modifier = Modifier) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.Functions, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Equation Solver (Step-by-Step)", style = MaterialTheme.typography.titleMedium)
+                    Text(s.equationSolverTitle, style = MaterialTheme.typography.titleMedium)
                 }
 
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -91,19 +93,19 @@ fun EquationSolverPane(modifier: Modifier = Modifier) {
                         selected = mode == 0,
                         onClick = { mode = 0 },
                         shape = SegmentedButtonDefaults.itemShape(0, 2)
-                    ) { Text("Linear (ax+b=c)") }
+                    ) { Text(s.linearModeLabel) }
                     SegmentedButton(
                         selected = mode == 1,
                         onClick = { mode = 1 },
                         shape = SegmentedButtonDefaults.itemShape(1, 2)
-                    ) { Text("Quadratic (ax²+bx+c=0)") }
+                    ) { Text(s.quadraticModeLabel) }
                 }
 
                 if (mode == 0) {
                     OutlinedTextField(
                         value = linearInput,
                         onValueChange = { linearInput = it },
-                        label = { Text("Enter Linear Equation") },
+                        label = { Text(s.enterLinearEqLabel) },
                         placeholder = { Text("2x + 5 = 15") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("equation_linear_input")
@@ -188,6 +190,7 @@ fun EquationSolverPane(modifier: Modifier = Modifier) {
 
 @Composable
 fun PercentageCalculatorPane(modifier: Modifier = Modifier) {
+    val s = LocalAppStrings.current
     var pct1 by remember { mutableStateOf("15") }
     var base1 by remember { mutableStateOf("800") }
 
@@ -210,11 +213,11 @@ fun PercentageCalculatorPane(modifier: Modifier = Modifier) {
     ) {
         // Mode 1: What is X% of Y
         PercentSectionCard(
-            title = "What is X% of Y?",
-            leftLabel = "Percent (%)",
+            title = s.pctWhatIsXofY,
+            leftLabel = s.pctPercentLabel,
             leftVal = pct1,
             onLeftChange = { pct1 = it.filter { c -> c.isDigit() || c == '.' } },
-            rightLabel = "Of Value",
+            rightLabel = s.pctOfValueLabel,
             rightVal = base1,
             onRightChange = { base1 = it.filter { c -> c.isDigit() || c == '.' } },
             resultText = "${pct1.ifBlank { "0" }}% of ${base1.ifBlank { "0" }} = ${ScientificCalculatorEngine.formatResult(ans1)}"
@@ -222,11 +225,11 @@ fun PercentageCalculatorPane(modifier: Modifier = Modifier) {
 
         // Mode 2: Marks / Share %
         PercentSectionCard(
-            title = "X is what % of Y? (Marks %)",
-            leftLabel = "Obtained / Part",
+            title = s.pctXisWhatPctY,
+            leftLabel = s.pctObtainedLabel,
             leftVal = part2,
             onLeftChange = { part2 = it.filter { c -> c.isDigit() || c == '.' } },
-            rightLabel = "Total / Max",
+            rightLabel = s.pctTotalMaxLabel,
             rightVal = total2,
             onRightChange = { total2 = it.filter { c -> c.isDigit() || c == '.' } },
             resultText = if (ans2 == null) "Enter Total > 0" else "${ScientificCalculatorEngine.formatResult(ans2)}%"
@@ -235,15 +238,15 @@ fun PercentageCalculatorPane(modifier: Modifier = Modifier) {
         // Mode 3: % Increase / Decrease
         val changeLabel = when {
             ans3 == null -> "Enter Start Value > 0"
-            ans3 >= 0.0 -> "+${ScientificCalculatorEngine.formatResult(ans3)}% Increase"
-            else -> "−${ScientificCalculatorEngine.formatResult(abs(ans3))}% Decrease"
+            ans3 >= 0.0 -> "+${ScientificCalculatorEngine.formatResult(ans3)}%"
+            else -> "−${ScientificCalculatorEngine.formatResult(abs(ans3))}%"
         }
         PercentSectionCard(
-            title = "Percentage Increase / Decrease",
-            leftLabel = "Old Value",
+            title = s.pctIncDec,
+            leftLabel = s.pctOldValLabel,
             leftVal = from3,
             onLeftChange = { from3 = it.filter { c -> c.isDigit() || c == '.' } },
-            rightLabel = "New Value",
+            rightLabel = s.pctNewValLabel,
             rightVal = to3,
             onRightChange = { to3 = it.filter { c -> c.isDigit() || c == '.' } },
             resultText = changeLabel
@@ -312,6 +315,7 @@ private fun PercentSectionCard(
 
 @Composable
 fun UnitConverterPane(modifier: Modifier = Modifier) {
+    val s = LocalAppStrings.current
     var category by remember { mutableStateOf(UnitCategory.LENGTH) }
     val units = remember(category) { StudentToolsEngine.unitsFor(category) }
     var fromIndex by remember(category) { mutableIntStateOf(if (category == UnitCategory.LENGTH) 2 else if (category == UnitCategory.WEIGHT) 2 else 0) }
@@ -337,15 +341,20 @@ fun UnitConverterPane(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Unit Converter", style = MaterialTheme.typography.titleMedium)
+                Text(s.unitConverterTitle, style = MaterialTheme.typography.titleMedium)
 
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     UnitCategory.entries.forEachIndexed { idx, cat ->
+                        val catLabel = when (cat) {
+                            UnitCategory.LENGTH -> s.catLength
+                            UnitCategory.WEIGHT -> s.catWeight
+                            UnitCategory.TEMPERATURE -> s.catTemp
+                        }
                         SegmentedButton(
                             selected = category == cat,
                             onClick = { category = cat },
                             shape = SegmentedButtonDefaults.itemShape(idx, UnitCategory.entries.size)
-                        ) { Text(cat.label) }
+                        ) { Text(catLabel) }
                     }
                 }
 
@@ -355,13 +364,13 @@ fun UnitConverterPane(modifier: Modifier = Modifier) {
                         val cleaned = raw.filter { it.isDigit() || it == '.' || it == '-' }
                         valueText = cleaned.take(14)
                     },
-                    label = { Text("Value (${fromUnit.symbol})") },
+                    label = { Text("${s.valueLabel} (${fromUnit.symbol})") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("unit_converter_input")
                 )
 
-                Text("From Unit", style = MaterialTheme.typography.labelMedium)
+                Text(s.fromUnit, style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -380,7 +389,7 @@ fun UnitConverterPane(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("To Unit", style = MaterialTheme.typography.labelMedium)
+                    Text(s.toUnit, style = MaterialTheme.typography.labelMedium)
                     IconButton(onClick = {
                         val tmp = fromIndex
                         fromIndex = toIndex
@@ -424,7 +433,7 @@ fun UnitConverterPane(modifier: Modifier = Modifier) {
                 }
 
                 HorizontalDivider()
-                Text("All ${category.label} Equivalents", style = MaterialTheme.typography.labelMedium)
+                Text(s.allEquivalents, style = MaterialTheme.typography.labelMedium)
                 units.forEach { target ->
                     val v = StudentToolsEngine.convertUnit(inputVal, fromUnit, target)
                     Row(

@@ -42,6 +42,7 @@ import com.example.share.ReceiptExportEngine
 import com.example.share.ShareFormat
 import com.example.share.ShareTarget
 import com.example.share.StatementDocumentData
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.ReceivableEmerald
 import kotlinx.coroutines.launch
 
@@ -52,6 +53,7 @@ fun ShareStatementSheet(
     onMessage: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val s = LocalAppStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -89,7 +91,7 @@ fun ShareStatementSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Share Statement",
+                        text = s.shareStatementTitle,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -124,7 +126,7 @@ fun ShareStatementSheet(
             }
 
             Text(
-                text = "Send Directly to WhatsApp",
+                text = s.sendDirectlyWhatsapp,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -145,7 +147,7 @@ fun ShareStatementSheet(
                 ) {
                     Icon(Icons.Rounded.Image, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("WhatsApp JPG")
+                    Text(s.whatsappJpg)
                 }
 
                 Button(
@@ -159,7 +161,7 @@ fun ShareStatementSheet(
                 ) {
                     Icon(Icons.Rounded.PictureAsPdf, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("WhatsApp PDF")
+                    Text(s.whatsappPdf)
                 }
             }
 
@@ -177,13 +179,13 @@ fun ShareStatementSheet(
             ) {
                 Icon(Icons.Rounded.Chat, null, tint = ReceivableEmerald, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("WhatsApp Quick Text")
+                Text(s.whatsappQuickText)
             }
 
             HorizontalDivider()
 
             Text(
-                text = "Export / Share via Any App",
+                text = s.exportShareAnyApp,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -203,7 +205,7 @@ fun ShareStatementSheet(
                 ) {
                     Icon(Icons.Rounded.Share, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Share JPG")
+                    Text(s.shareJpg)
                 }
 
                 OutlinedButton(
@@ -217,7 +219,7 @@ fun ShareStatementSheet(
                 ) {
                     Icon(Icons.Rounded.PictureAsPdf, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Share PDF")
+                    Text(s.sharePdf)
                 }
             }
         }

@@ -186,4 +186,21 @@ class CalculatorAndDateEngineTest {
         )
         assertEquals(844.0, usdToInr, 0.01)
     }
+
+    @Test
+    fun cashCountExcludes2000Note_andAllLanguagesLoadProperly() {
+        val inrDenoms = CashDenominationEngine.denominationsForCurrency("₹")
+        assertTrue(inrDenoms.none { it.cents == 200000L })
+        assertEquals(50000L, inrDenoms.first().cents)
+
+        com.example.ui.i18n.AppLanguage.entries.forEach { lang ->
+            assertEquals(lang, com.example.ui.i18n.AppLanguage.fromCode(lang.code))
+            val s = com.example.ui.i18n.stringsFor(lang)
+            assertTrue(s.tabBasic.isNotBlank())
+            assertTrue(s.tabFinance.isNotBlank())
+            assertTrue(s.tabStudent.isNotBlank())
+            assertTrue(s.tabDailyLife.isNotBlank())
+            assertTrue(s.cashCounterTitle.isNotBlank())
+        }
+    }
 }

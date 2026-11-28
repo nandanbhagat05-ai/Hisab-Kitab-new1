@@ -66,6 +66,7 @@ import com.example.domain.CashDenominationEngine
 import com.example.domain.CashTallyRow
 import com.example.share.ReceiptExportEngine
 import com.example.ui.components.ShareStatementSheet
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -88,6 +89,7 @@ fun CashCounterScreen(
     val haptics = LocalHapticFeedback.current
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
+    val s = LocalAppStrings.current
     var showShareSheet by remember { mutableStateOf(false) }
 
     val summary = remember(currencySymbol, counts, targetRaw) {
@@ -137,7 +139,7 @@ fun CashCounterScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "Cash Denomination Counter",
+                                text = s.cashCounterTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -148,7 +150,7 @@ fun CashCounterScreen(
                             shape = RoundedCornerShape(50)
                         ) {
                             Text(
-                                text = "${summary.totalPieces} pcs",
+                                text = "${summary.totalPieces} ${s.pcsUnit}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontFamily = JetBrainsMonoFontFamily,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -186,9 +188,9 @@ fun CashCounterScreen(
                             else -> PayableRose
                         }
                         val diffText = when {
-                            diff == 0L -> "Exact Match with Target"
-                            diff > 0L -> "Excess: +${CurrencyFormatter.formatCents(diff, currencySymbol)}"
-                            else -> "Short by: ${CurrencyFormatter.formatCents(abs(diff), currencySymbol)}"
+                            diff == 0L -> s.exactMatch
+                            diff > 0L -> "${s.excessPrefix} +${CurrencyFormatter.formatCents(diff, currencySymbol)}"
+                            else -> "${s.shortByPrefix} ${CurrencyFormatter.formatCents(abs(diff), currencySymbol)}"
                         }
                         Surface(
                             color = diffColor.copy(alpha = 0.14f),
@@ -224,7 +226,7 @@ fun CashCounterScreen(
                         ) {
                             Icon(Icons.Rounded.AccountBalanceWallet, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.size(6.dp))
-                            Text("To Khata", maxLines = 1)
+                            Text(s.toKhata, maxLines = 1)
                         }
 
                         OutlinedButton(
@@ -242,7 +244,7 @@ fun CashCounterScreen(
                         ) {
                             Icon(Icons.Rounded.Calculate, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.size(5.dp))
-                            Text("To Calc", maxLines = 1)
+                            Text(s.toCalc, maxLines = 1)
                         }
 
                         IconButton(
@@ -267,7 +269,7 @@ fun CashCounterScreen(
                             onClick = {
                                 val text = CashDenominationEngine.formatShareableSummary(summary, currencySymbol)
                                 clipboard.setText(AnnotatedString(text))
-                                onShowMessage("Cash breakdown copied")
+                                onShowMessage(s.cashBreakdownCopied)
                             },
                             enabled = summary.totalCents > 0L,
                             modifier = Modifier
@@ -314,12 +316,12 @@ fun CashCounterScreen(
                     onTargetChange(filtered.take(12))
                 }
             },
-            label = { Text("Expected / Target Cash ($currencySymbol, Optional)") },
+            label = { Text("${s.expectedTargetCash} ($currencySymbol)") },
             prefix = { Text("$currencySymbol ", fontFamily = JetBrainsMonoFontFamily) },
             trailingIcon = {
                 if (targetRaw.isNotEmpty()) {
                     TextButton(onClick = { onTargetChange("") }) {
-                        Text("Clear")
+                        Text(s.clearBtn)
                     }
                 }
             },

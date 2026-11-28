@@ -24,6 +24,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.CalcHistoryEntry
 import com.example.data.SyncSnapshot
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.viewmodel.CalculatorUiState
 import com.example.ui.viewmodel.UiState
 
@@ -32,7 +34,15 @@ enum class StudentTool(val label: String) {
     EQUATION("Equation Solver"),
     PERCENTAGE("Percentage"),
     UNIT_CONVERTER("Unit Converter"),
-    AGE_AND_DATE("Age & Date")
+    AGE_AND_DATE("Age & Date");
+
+    fun localizedLabel(s: AppStrings): String = when (this) {
+        SCIENTIFIC -> s.toolScientific
+        EQUATION -> s.toolEquation
+        PERCENTAGE -> s.toolPercentage
+        UNIT_CONVERTER -> s.toolUnits
+        AGE_AND_DATE -> s.toolAgeDate
+    }
 }
 
 @Composable
@@ -61,6 +71,7 @@ fun StudentHubScreen(
     onSendResultToLedger: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     var ageDateSubMode by remember { mutableIntStateOf(0) } // 0=Age, 1=Date
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -75,7 +86,7 @@ fun StudentHubScreen(
                 FilterChip(
                     selected = selectedTool == tool,
                     onClick = { onSelectTool(tool) },
-                    label = { Text(tool.label) },
+                    label = { Text(tool.localizedLabel(s)) },
                     modifier = Modifier.testTag("student_tool_${tool.name.lowercase()}")
                 )
             }
@@ -120,12 +131,12 @@ fun StudentHubScreen(
                             selected = ageDateSubMode == 0,
                             onClick = { ageDateSubMode = 0 },
                             shape = SegmentedButtonDefaults.itemShape(0, 2)
-                        ) { Text("Age Calculator") }
+                        ) { Text(s.ageCalculatorChip) }
                         SegmentedButton(
                             selected = ageDateSubMode == 1,
                             onClick = { ageDateSubMode = 1 },
                             shape = SegmentedButtonDefaults.itemShape(1, 2)
-                        ) { Text("Date Diff & Offset") }
+                        ) { Text(s.dateDiffOffsetChip) }
                     }
                     if (ageDateSubMode == 0) {
                         AgeCalculatorPane(

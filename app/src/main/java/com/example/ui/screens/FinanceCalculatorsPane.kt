@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.FinanceCalculatorsEngine
 import com.example.domain.ScientificCalculatorEngine
 import com.example.share.ReceiptExportEngine
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -76,6 +77,7 @@ fun GstCalculatorPane(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val s = LocalAppStrings.current
     var amountText by remember { mutableStateOf("1000") }
     var gstRateText by remember { mutableStateOf("18") }
     var addGst by remember { mutableStateOf(true) }
@@ -105,7 +107,7 @@ fun GstCalculatorPane(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.ReceiptLong, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("GST Calculator (CGST + SGST)", style = MaterialTheme.typography.titleMedium)
+                    Text(s.gstTitle, style = MaterialTheme.typography.titleMedium)
                 }
 
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -114,25 +116,25 @@ fun GstCalculatorPane(
                         onClick = { addGst = true },
                         shape = SegmentedButtonDefaults.itemShape(0, 2),
                         modifier = Modifier.testTag("gst_add_mode")
-                    ) { Text("+ Add GST") }
+                    ) { Text(s.addGst) }
                     SegmentedButton(
                         selected = !addGst,
                         onClick = { addGst = false },
                         shape = SegmentedButtonDefaults.itemShape(1, 2),
                         modifier = Modifier.testTag("gst_remove_mode")
-                    ) { Text("− Remove GST") }
+                    ) { Text(s.removeGst) }
                 }
 
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = sanitizeDecimal(it) },
-                    label = { Text(if (addGst) "Original Amount ($currencySymbol)" else "GST-Inclusive Price ($currencySymbol)") },
+                    label = { Text(if (addGst) "${s.origAmountLabel} ($currencySymbol)" else "${s.inclGstLabel} ($currencySymbol)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("gst_amount_input")
                 )
 
-                Text("Select GST Slab (%)", style = MaterialTheme.typography.labelMedium)
+                Text(s.selectGstSlab, style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -149,7 +151,7 @@ fun GstCalculatorPane(
                 OutlinedTextField(
                     value = gstRateText,
                     onValueChange = { gstRateText = sanitizeDecimal(it) },
-                    label = { Text("Custom GST %") },
+                    label = { Text(s.customGstLabel) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -161,13 +163,13 @@ fun GstCalculatorPane(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FinanceBreakdownRow("Base Price (Excl. GST)", fmtMoney(result.baseAmount, currencySymbol))
+                        FinanceBreakdownRow(s.basePriceExcl, fmtMoney(result.baseAmount, currencySymbol))
                         FinanceBreakdownRow("CGST (${ScientificCalculatorEngine.formatResult(rate / 2.0)}%)", fmtMoney(result.cgstAmount, currencySymbol))
                         FinanceBreakdownRow("SGST (${ScientificCalculatorEngine.formatResult(rate / 2.0)}%)", fmtMoney(result.sgstAmount, currencySymbol))
-                        FinanceBreakdownRow("Total GST", fmtMoney(result.gstAmount, currencySymbol))
+                        FinanceBreakdownRow(s.totalGst, fmtMoney(result.gstAmount, currencySymbol))
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                         FinanceBreakdownRow(
-                            "Final Total",
+                            s.finalTotal,
                             fmtMoney(result.totalAmount, currencySymbol),
                             emphasize = true
                         )
@@ -189,7 +191,7 @@ fun GstCalculatorPane(
                     ) {
                         Icon(Icons.Rounded.Share, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("WhatsApp")
+                        Text(s.whatsapp)
                     }
                     if (result.totalAmount > 0.0) {
                         Button(
@@ -201,7 +203,7 @@ fun GstCalculatorPane(
                         ) {
                             Icon(Icons.Rounded.AccountBalanceWallet, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.size(6.dp))
-                            Text("Add to Khata")
+                            Text(s.addToKhata)
                         }
                     }
                 }
@@ -216,6 +218,7 @@ fun DiscountAndProfitPane(
     currencySymbol: String,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     var mrpText by remember { mutableStateOf("1500") }
     var discPctText by remember { mutableStateOf("15") }
 
@@ -252,14 +255,14 @@ fun DiscountAndProfitPane(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.Percent, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Discount Calculator", style = MaterialTheme.typography.titleMedium)
+                    Text(s.discountTitle, style = MaterialTheme.typography.titleMedium)
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = mrpText,
                         onValueChange = { mrpText = sanitizeDecimal(it) },
-                        label = { Text("MRP ($currencySymbol)") },
+                        label = { Text("${s.mrpLabel} ($currencySymbol)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1.2f).testTag("discount_mrp_input")
@@ -267,7 +270,7 @@ fun DiscountAndProfitPane(
                     OutlinedTextField(
                         value = discPctText,
                         onValueChange = { discPctText = sanitizeDecimal(it) },
-                        label = { Text("Discount %") },
+                        label = { Text(s.discountPctLabel) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("discount_pct_input")
@@ -282,7 +285,7 @@ fun DiscountAndProfitPane(
                         FilterChip(
                             selected = discPctText == pct,
                             onClick = { discPctText = pct },
-                            label = { Text("$pct% Off") }
+                            label = { Text("$pct${s.offSuffix}") }
                         )
                     }
                 }
@@ -293,8 +296,8 @@ fun DiscountAndProfitPane(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FinanceBreakdownRow("You Save", fmtMoney(discResult.savedAmount, currencySymbol))
-                        FinanceBreakdownRow("Payable Price", fmtMoney(discResult.finalPrice, currencySymbol), emphasize = true)
+                        FinanceBreakdownRow(s.youSave, fmtMoney(discResult.savedAmount, currencySymbol))
+                        FinanceBreakdownRow(s.payablePrice, fmtMoney(discResult.finalPrice, currencySymbol), emphasize = true)
                     }
                 }
             }
@@ -310,14 +313,14 @@ fun DiscountAndProfitPane(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.Storefront, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Shopkeeper Profit & Margin", style = MaterialTheme.typography.titleMedium)
+                    Text(s.profitTitle, style = MaterialTheme.typography.titleMedium)
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = costText,
                         onValueChange = { costText = sanitizeDecimal(it) },
-                        label = { Text("Buy / Cost ($currencySymbol)") },
+                        label = { Text("${s.buyCostLabel} ($currencySymbol)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profit_cost_input")
@@ -325,7 +328,7 @@ fun DiscountAndProfitPane(
                     OutlinedTextField(
                         value = sellText,
                         onValueChange = { sellText = sanitizeDecimal(it) },
-                        label = { Text("Sell Price ($currencySymbol)") },
+                        label = { Text("${s.sellPriceLabel} ($currencySymbol)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profit_sell_input")
@@ -340,16 +343,16 @@ fun DiscountAndProfitPane(
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         FinanceBreakdownRow(
-                            if (profitResult.isProfit) "Net Profit" else "Net Loss",
+                            if (profitResult.isProfit) s.netProfit else s.netLoss,
                             fmtMoney(abs(profitResult.profitOrLossAmount), currencySymbol),
                             emphasize = true
                         )
                         FinanceBreakdownRow(
-                            "Markup (% on Cost)",
+                            s.markupOnCost,
                             "${String.format(Locale.US, "%.2f", profitResult.profitPercent)}%"
                         )
                         FinanceBreakdownRow(
-                            "Margin (% on Selling)",
+                            s.marginOnSelling,
                             "${String.format(Locale.US, "%.2f", profitResult.marginPercent)}%"
                         )
                     }
@@ -365,6 +368,7 @@ fun EmiSipFdPane(
     currencySymbol: String,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     var mode by remember { mutableIntStateOf(0) } // 0=EMI, 1=SIP, 2=FD
     var amountText by remember { mutableStateOf("500000") }
     var rateText by remember { mutableStateOf("9.5") }
@@ -386,11 +390,11 @@ fun EmiSipFdPane(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.Savings, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("EMI, SIP & FD Calculator", style = MaterialTheme.typography.titleMedium)
+                    Text(s.emiTitle, style = MaterialTheme.typography.titleMedium)
                 }
 
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    listOf("Loan EMI", "SIP", "Fixed Deposit").forEachIndexed { idx, label ->
+                    listOf(s.loanEmi, s.sip, s.fixedDeposit).forEachIndexed { idx, label ->
                         SegmentedButton(
                             selected = mode == idx,
                             onClick = {
@@ -416,9 +420,9 @@ fun EmiSipFdPane(
                     label = {
                         Text(
                             when (mode) {
-                                0 -> "Loan Amount ($currencySymbol)"
-                                1 -> "Monthly SIP ($currencySymbol)"
-                                else -> "FD Deposit Amount ($currencySymbol)"
+                                0 -> "${s.loanAmountLabel} ($currencySymbol)"
+                                1 -> "${s.monthlySipLabel} ($currencySymbol)"
+                                else -> "${s.fdDepositLabel} ($currencySymbol)"
                             }
                         )
                     },
@@ -431,7 +435,7 @@ fun EmiSipFdPane(
                     OutlinedTextField(
                         value = rateText,
                         onValueChange = { rateText = sanitizeDecimal(it) },
-                        label = { Text("Interest Rate (% p.a.)") },
+                        label = { Text(s.interestRateLabel) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -439,7 +443,7 @@ fun EmiSipFdPane(
                     OutlinedTextField(
                         value = durationText,
                         onValueChange = { durationText = sanitizeDecimal(it) },
-                        label = { Text(if (mode == 0) "Tenure (Months)" else "Duration (Years)") },
+                        label = { Text(if (mode == 0) s.tenureMonthsLabel else s.durationYearsLabel) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -455,24 +459,24 @@ fun EmiSipFdPane(
                         when (mode) {
                             0 -> {
                                 val emi = FinanceCalculatorsEngine.calculateEmi(principal, rate, durNum.toInt())
-                                FinanceBreakdownRow("Monthly EMI", fmtMoney(emi.monthlyEmi, currencySymbol), emphasize = true)
-                                FinanceBreakdownRow("Principal Loan", fmtMoney(emi.principal, currencySymbol))
-                                FinanceBreakdownRow("Total Interest", fmtMoney(emi.totalInterest, currencySymbol))
-                                FinanceBreakdownRow("Total Payable", fmtMoney(emi.totalPayment, currencySymbol))
+                                FinanceBreakdownRow(s.monthlyEmi, fmtMoney(emi.monthlyEmi, currencySymbol), emphasize = true)
+                                FinanceBreakdownRow(s.principalLoan, fmtMoney(emi.principal, currencySymbol))
+                                FinanceBreakdownRow(s.totalInterest, fmtMoney(emi.totalInterest, currencySymbol))
+                                FinanceBreakdownRow(s.totalPayable, fmtMoney(emi.totalPayment, currencySymbol))
                             }
                             1 -> {
                                 val sip = FinanceCalculatorsEngine.calculateSip(principal, rate, durNum.toInt())
-                                FinanceBreakdownRow("Invested Total", fmtMoney(sip.investedAmount, currencySymbol))
-                                FinanceBreakdownRow("Est. Wealth Gain", fmtMoney(sip.estimatedReturns, currencySymbol))
+                                FinanceBreakdownRow(s.investedTotal, fmtMoney(sip.investedAmount, currencySymbol))
+                                FinanceBreakdownRow(s.estWealthGain, fmtMoney(sip.estimatedReturns, currencySymbol))
                                 HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
-                                FinanceBreakdownRow("Maturity Value", fmtMoney(sip.maturityAmount, currencySymbol), emphasize = true)
+                                FinanceBreakdownRow(s.maturityValue, fmtMoney(sip.maturityAmount, currencySymbol), emphasize = true)
                             }
                             else -> {
                                 val fd = FinanceCalculatorsEngine.calculateFd(principal, rate, durNum)
-                                FinanceBreakdownRow("Deposit Amount", fmtMoney(fd.investedAmount, currencySymbol))
-                                FinanceBreakdownRow("Interest Earned (Qtrly)", fmtMoney(fd.estimatedReturns, currencySymbol))
+                                FinanceBreakdownRow(s.depositAmount, fmtMoney(fd.investedAmount, currencySymbol))
+                                FinanceBreakdownRow(s.interestEarned, fmtMoney(fd.estimatedReturns, currencySymbol))
                                 HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
-                                FinanceBreakdownRow("FD Maturity Value", fmtMoney(fd.maturityAmount, currencySymbol), emphasize = true)
+                                FinanceBreakdownRow(s.fdMaturityValue, fmtMoney(fd.maturityAmount, currencySymbol), emphasize = true)
                             }
                         }
                     }
@@ -489,6 +493,7 @@ fun SplitBillPane(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val s = LocalAppStrings.current
     var billText by remember { mutableStateOf("2400") }
     var tipText by remember { mutableStateOf("10") }
     var peopleCount by remember { mutableIntStateOf(4) }
@@ -515,18 +520,18 @@ fun SplitBillPane(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Split Bill & Tip Calculator", style = MaterialTheme.typography.titleMedium)
+                Text(s.splitBillTitle, style = MaterialTheme.typography.titleMedium)
 
                 OutlinedTextField(
                     value = billText,
                     onValueChange = { billText = sanitizeDecimal(it) },
-                    label = { Text("Total Bill Amount ($currencySymbol)") },
+                    label = { Text("${s.totalBillLabel} ($currencySymbol)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("split_bill_amount")
                 )
 
-                Text("Tip %", style = MaterialTheme.typography.labelMedium)
+                Text(s.tipPctLabel, style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -545,7 +550,7 @@ fun SplitBillPane(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Number of People", style = MaterialTheme.typography.titleSmall)
+                    Text(s.numberOfPeople, style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(
                             onClick = { if (peopleCount > 1) peopleCount-- },
@@ -570,12 +575,12 @@ fun SplitBillPane(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FinanceBreakdownRow("Base Bill", fmtMoney(result.billAmount, currencySymbol))
-                        FinanceBreakdownRow("Tip (${tipText.ifBlank { "0" }}%)", fmtMoney(result.tipAmount, currencySymbol))
-                        FinanceBreakdownRow("Grand Total", fmtMoney(result.grandTotal, currencySymbol))
+                        FinanceBreakdownRow(s.baseBill, fmtMoney(result.billAmount, currencySymbol))
+                        FinanceBreakdownRow("${s.tipLabel} (${tipText.ifBlank { "0" }}%)", fmtMoney(result.tipAmount, currencySymbol))
+                        FinanceBreakdownRow(s.grandTotal, fmtMoney(result.grandTotal, currencySymbol))
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                         FinanceBreakdownRow(
-                            "Each Person Pays ($peopleCount)",
+                            "${s.eachPersonPays} ($peopleCount)",
                             fmtMoney(result.perPersonAmount, currencySymbol),
                             emphasize = true
                         )
@@ -595,7 +600,7 @@ fun SplitBillPane(
                 ) {
                     Icon(Icons.Rounded.Share, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(8.dp))
-                    Text("Share Split on WhatsApp")
+                    Text(s.shareSplitWhatsapp)
                 }
             }
         }

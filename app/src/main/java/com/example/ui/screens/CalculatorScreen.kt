@@ -24,6 +24,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -44,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.CalcHistoryEntry
 import com.example.data.SyncSnapshot
 import com.example.domain.AngleMode
+import com.example.ui.audio.CalculatorSoundPlayer
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.viewmodel.CalculatorUiState
 import com.example.ui.viewmodel.UiState
@@ -72,6 +77,8 @@ fun CalculatorScreen(
     state: CalculatorUiState,
     historyState: UiState<SyncSnapshot<CalcHistoryEntry>>,
     currencySymbol: String,
+    soundEnabled: Boolean = true,
+    onToggleSound: () -> Unit = {},
     onInput: (String) -> Unit,
     onReciprocal: () -> Unit,
     onToggleSign: () -> Unit,
@@ -90,6 +97,10 @@ fun CalculatorScreen(
     onSendResultToLedger: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val soundPlayer = remember { CalculatorSoundPlayer() }
+    DisposableEffect(Unit) {
+        onDispose { soundPlayer.release() }
+    }
     var showHistorySheet by remember { mutableStateOf(false) }
     var secondSciPage by remember { mutableStateOf(false) }
 
@@ -113,6 +124,9 @@ fun CalculatorScreen(
                     historyCount = historyCount,
                     showHistoryButton = false,
                     currencySymbol = currencySymbol,
+                    soundEnabled = soundEnabled,
+                    soundPlayer = soundPlayer,
+                    onToggleSound = onToggleSound,
                     onOpenHistory = {},
                     onInput = onInput,
                     onReciprocal = onReciprocal,
@@ -158,6 +172,9 @@ fun CalculatorScreen(
                 historyCount = historyCount,
                 showHistoryButton = true,
                 currencySymbol = currencySymbol,
+                soundEnabled = soundEnabled,
+                soundPlayer = soundPlayer,
+                onToggleSound = onToggleSound,
                 onOpenHistory = { showHistorySheet = true },
                 onInput = onInput,
                 onReciprocal = onReciprocal,
@@ -217,6 +234,9 @@ private fun CalculatorMainPane(
     historyCount: Int,
     showHistoryButton: Boolean,
     currencySymbol: String,
+    soundEnabled: Boolean,
+    soundPlayer: CalculatorSoundPlayer,
+    onToggleSound: () -> Unit,
     onOpenHistory: () -> Unit,
     onInput: (String) -> Unit,
     onReciprocal: () -> Unit,
@@ -234,12 +254,13 @@ private fun CalculatorMainPane(
     modifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
 
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Control Strip: DEG/RAD, SCI toggle, Memory indicator, History button
+        // Control Strip: DEG/RAD, SCI toggle, Sound toggle, History button
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -248,7 +269,10 @@ private fun CalculatorMainPane(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilterChip(
                     selected = true,
-                    onClick = onToggleAngleMode,
+                    onClick = {
+                        if (soundEnabled) soundPlayer.playMemoryOrToggle(view)
+                        onToggleAngleMode()
+                    },
                     label = {
                         Text(
                             text = if (state.angleMode == AngleMode.DEG) "DEG" else "RAD",
@@ -260,7 +284,10 @@ private fun CalculatorMainPane(
                 )
                 FilterChip(
                     selected = state.scientificExpanded,
-                    onClick = onToggleScientific,
+                    onClick = {
+                        if (soundEnabled) soundPlayer.playMemoryOrToggle(view)
+                        onToggleScientific()
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Science,
@@ -278,6 +305,36 @@ private fun CalculatorMainPane(
                     label = { Text("Sci") },
                     modifier = Modifier.testTag("scientific_toggle")
                 )
+                Surface(
+                    color = if (soundEnabled) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onToggleSound() }
+                        .testTag("calc_sound_toggle")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (soundEnabled) {
+                                Icons.AutoMirrored.Rounded.VolumeUp
+                            } else {
+                                Icons.AutoMirrored.Rounded.VolumeOff
+                            },
+                            contentDescription = if (soundEnabled) "Mute dialpad sound" else "Enable dialpad sound",
+                            tint = if (soundEnabled) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -455,6 +512,7 @@ private fun CalculatorMainPane(
                         .clip(RoundedCornerShape(10.dp))
                         .clickable {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (soundEnabled) soundPlayer.playMemoryOrToggle(view)
                             action()
                         }
                 ) {
@@ -506,6 +564,7 @@ private fun CalculatorMainPane(
                                 compact = true,
                                 onClick = {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    if (soundEnabled) soundPlayer.playDigitOrSymbol(action, view)
                                     when (action) {
                                         "PAGE" -> onToggleSciPage()
                                         "RECIP" -> onReciprocal()
@@ -541,6 +600,7 @@ private fun CalculatorMainPane(
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        if (soundEnabled) soundPlayer.playClearOrBackspace(view)
                         onClear()
                     },
                     modifier = Modifier
@@ -554,6 +614,7 @@ private fun CalculatorMainPane(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (soundEnabled) soundPlayer.playDigitOrSymbol("±", view)
                         onToggleSign()
                     },
                     modifier = Modifier
@@ -566,6 +627,7 @@ private fun CalculatorMainPane(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (soundEnabled) soundPlayer.playDigitOrSymbol("%", view)
                         onInput("%")
                     },
                     modifier = Modifier
@@ -578,6 +640,7 @@ private fun CalculatorMainPane(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (soundEnabled) soundPlayer.playDigitOrSymbol("÷", view)
                         onInput("÷")
                     },
                     modifier = Modifier
@@ -614,6 +677,7 @@ private fun CalculatorMainPane(
                             },
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                if (soundEnabled) soundPlayer.playDigitOrSymbol(symbol, view)
                                 onInput(symbol)
                             },
                             modifier = Modifier
@@ -641,6 +705,7 @@ private fun CalculatorMainPane(
                         .clip(RoundedCornerShape(16.dp))
                         .clickable {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (soundEnabled) soundPlayer.playClearOrBackspace(view)
                             onBackspace()
                         }
                         .testTag("calc_key_backspace")
@@ -659,6 +724,7 @@ private fun CalculatorMainPane(
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (soundEnabled) soundPlayer.playDigitOrSymbol("0", view)
                         onInput("0")
                     },
                     modifier = Modifier
@@ -672,6 +738,7 @@ private fun CalculatorMainPane(
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (soundEnabled) soundPlayer.playDigitOrSymbol(".", view)
                         onInput(".")
                     },
                     modifier = Modifier
@@ -685,6 +752,7 @@ private fun CalculatorMainPane(
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        if (soundEnabled) soundPlayer.playEquals(view)
                         onEvaluate()
                     },
                     modifier = Modifier

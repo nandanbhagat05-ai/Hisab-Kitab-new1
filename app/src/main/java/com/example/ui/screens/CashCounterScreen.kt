@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,7 +40,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +64,8 @@ import androidx.compose.ui.unit.sp
 import com.example.data.CurrencyFormatter
 import com.example.domain.CashDenominationEngine
 import com.example.domain.CashTallyRow
+import com.example.share.ReceiptExportEngine
+import com.example.ui.components.ShareStatementSheet
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -82,6 +88,7 @@ fun CashCounterScreen(
     val haptics = LocalHapticFeedback.current
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
+    var showShareSheet by remember { mutableStateOf(false) }
 
     val summary = remember(currencySymbol, counts, targetRaw) {
         CashDenominationEngine.calculateSummary(currencySymbol, counts, targetRaw)
@@ -239,6 +246,24 @@ fun CashCounterScreen(
                         }
 
                         IconButton(
+                            onClick = { showShareSheet = true },
+                            enabled = summary.totalCents > 0L,
+                            modifier = Modifier
+                                .size(46.dp)
+                                .testTag("cash_share_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = "Share cash slip as JPG or PDF",
+                                tint = if (summary.totalCents > 0L) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                }
+                            )
+                        }
+
+                        IconButton(
                             onClick = {
                                 val text = CashDenominationEngine.formatShareableSummary(summary, currencySymbol)
                                 clipboard.setText(AnnotatedString(text))
@@ -326,6 +351,17 @@ fun CashCounterScreen(
                 )
             }
         }
+    }
+
+    if (showShareSheet) {
+        val docData = remember(summary, currencySymbol) {
+            ReceiptExportEngine.fromCashTally(summary, currencySymbol)
+        }
+        ShareStatementSheet(
+            data = docData,
+            onMessage = onShowMessage,
+            onDismiss = { showShareSheet = false }
+        )
     }
 }
 

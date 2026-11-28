@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +68,8 @@ import com.example.data.SyncSnapshot
 import com.example.data.TxType
 import com.example.domain.CalendarDate
 import com.example.domain.DateAndAgeEngine
+import com.example.share.ReceiptExportEngine
+import com.example.ui.components.ShareStatementSheet
 import com.example.ui.components.SyncStatusChip
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
@@ -112,6 +115,7 @@ fun LedgerScreen(
         txDateEpochMs: Long
     ) -> Boolean,
     onDeleteTransaction: (LedgerTransaction) -> Unit,
+    onShowMessage: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedSubTab by remember { mutableIntStateOf(0) } // 0 = Khatabook, 1 = HisabKitab
@@ -120,6 +124,7 @@ fun LedgerScreen(
     var cashbookFilter by remember { mutableStateOf(CashbookFilter.ALL) }
 
     var showAddPartyDialog by remember { mutableStateOf(false) }
+    var showShareLedgerSheet by remember { mutableStateOf(false) }
     var txSheetConfig by remember { mutableStateOf<Triple<KhataParty?, TxType, String?>?>(null) }
     var activePartyId by remember { mutableStateOf<String?>(null) }
 
@@ -173,13 +178,31 @@ fun LedgerScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
-                        SyncStatusChip(
-                            isOnline = isOnline,
-                            pendingSyncCount = summary.pendingSyncCount,
-                            isCloudSignedIn = isCloudSignedIn,
-                            isSyncing = isSyncing,
-                            onClick = onOpenSyncSettings
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            IconButton(
+                                onClick = { showShareLedgerSheet = true },
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .testTag("share_ledger_report_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Share,
+                                    contentDescription = "Share ledger as WhatsApp JPG or PDF",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            SyncStatusChip(
+                                isOnline = isOnline,
+                                pendingSyncCount = summary.pendingSyncCount,
+                                isCloudSignedIn = isCloudSignedIn,
+                                isSyncing = isSyncing,
+                                onClick = onOpenSyncSettings
+                            )
+                        }
                     }
 
                     Row(
@@ -551,7 +574,19 @@ fun LedgerScreen(
                 onDeleteParty(selectedParty, partyTxs)
                 activePartyId = null
             },
+            onShowMessage = onShowMessage,
             onDismiss = { activePartyId = null }
+        )
+    }
+
+    if (showShareLedgerSheet) {
+        val docData = remember(summary, transactions, currencySymbol) {
+            ReceiptExportEngine.fromLedger(summary, transactions, currencySymbol)
+        }
+        ShareStatementSheet(
+            data = docData,
+            onMessage = onShowMessage,
+            onDismiss = { showShareLedgerSheet = false }
         )
     }
 }

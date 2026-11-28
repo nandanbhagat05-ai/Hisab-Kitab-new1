@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -64,7 +65,9 @@ import com.example.data.LedgerTransaction
 import com.example.data.PartyCategory
 import com.example.data.TxType
 import com.example.domain.CalendarDate
+import com.example.share.ReceiptExportEngine
 import com.example.ui.components.CalendarDatePickerModal
+import com.example.ui.components.ShareStatementSheet
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PayableRose
 import com.example.ui.theme.ReceivableEmerald
@@ -378,10 +381,12 @@ fun PartyDetailSheet(
     onAddEntry: (TxType) -> Unit,
     onDeleteTransaction: (LedgerTransaction) -> Unit,
     onDeleteParty: () -> Unit,
+    onShowMessage: (String) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var confirmDeleteParty by remember { mutableStateOf(false) }
+    var showShareSheet by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -514,6 +519,19 @@ fun PartyDetailSheet(
                 }
             }
 
+            OutlinedButton(
+                onClick = { showShareSheet = true },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp)
+                    .testTag("share_party_statement_button")
+            ) {
+                Icon(Icons.Rounded.Share, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(8.dp))
+                Text("Share Statement (WhatsApp / JPG / PDF)")
+            }
+
             HorizontalDivider()
 
             Text(
@@ -624,6 +642,17 @@ fun PartyDetailSheet(
                     Text("Cancel")
                 }
             }
+        )
+    }
+
+    if (showShareSheet) {
+        val docData = remember(party, transactions, currencySymbol) {
+            ReceiptExportEngine.fromParty(party, transactions, currencySymbol)
+        }
+        ShareStatementSheet(
+            data = docData,
+            onMessage = onShowMessage,
+            onDismiss = { showShareSheet = false }
         )
     }
 }

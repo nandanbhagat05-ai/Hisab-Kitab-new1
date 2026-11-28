@@ -88,6 +88,12 @@ class HisabCalcViewModel(
         initialValue = "₹"
     )
 
+    val calcSoundEnabled: StateFlow<Boolean> = preferencesRepository.calcSoundEnabled.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        initialValue = true
+    )
+
     private val _calculatorState = MutableStateFlow(CalculatorUiState())
     val calculatorState: StateFlow<CalculatorUiState> = _calculatorState.asStateFlow()
 
@@ -455,6 +461,14 @@ class HisabCalcViewModel(
         viewModelScope.launch {
             preferencesRepository.setCurrencySymbol(symbol)
         }
+    }
+
+    fun toggleCalcSound() {
+        val next = !calcSoundEnabled.value
+        viewModelScope.launch {
+            preferencesRepository.setCalcSoundEnabled(next)
+        }
+        _events.tryEmit(if (next) "Dialpad sound ON" else "Dialpad sound muted")
     }
 
     // --- KHATABOOK & HISABKITAB ACTIONS ---

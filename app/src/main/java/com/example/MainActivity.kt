@@ -202,6 +202,7 @@ fun MainFeatureShell() {
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val currencySymbol by viewModel.currencySymbol.collectAsStateWithLifecycle()
+    val calcSoundEnabled by viewModel.calcSoundEnabled.collectAsStateWithLifecycle()
     val calcState by viewModel.calculatorState.collectAsStateWithLifecycle()
     val calcHistoryState by viewModel.calcHistoryState.collectAsStateWithLifecycle()
     val cashCounts by viewModel.cashCounts.collectAsStateWithLifecycle()
@@ -382,6 +383,8 @@ fun MainFeatureShell() {
                                 state = calcState,
                                 historyState = calcHistoryState,
                                 currencySymbol = currencySymbol,
+                                soundEnabled = calcSoundEnabled,
+                                onToggleSound = viewModel::toggleCalcSound,
                                 onInput = viewModel::onCalcInput,
                                 onReciprocal = viewModel::onReciprocalInput,
                                 onToggleSign = viewModel::onToggleSign,
@@ -440,7 +443,8 @@ fun MainFeatureShell() {
                                 onAddParty = viewModel::addParty,
                                 onDeleteParty = viewModel::deleteParty,
                                 onAddTransaction = viewModel::addTransaction,
-                                onDeleteTransaction = viewModel::deleteTransaction
+                                onDeleteTransaction = viewModel::deleteTransaction,
+                                onShowMessage = viewModel::emitMessage
                             )
                         }
 

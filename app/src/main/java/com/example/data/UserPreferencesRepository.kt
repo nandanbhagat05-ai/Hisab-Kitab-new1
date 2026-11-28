@@ -3,6 +3,7 @@ package com.example.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -18,6 +19,7 @@ class UserPreferencesRepository(private val context: Context) {
     private object Keys {
         val CURRENCY_SYMBOL = stringPreferencesKey("currency_symbol")
         val ANGLE_MODE = stringPreferencesKey("angle_mode")
+        val CALC_SOUND_ENABLED = booleanPreferencesKey("calc_sound_enabled")
     }
 
     val currencySymbol: Flow<String> = appContext.dataStore.data.map { prefs ->
@@ -27,6 +29,10 @@ class UserPreferencesRepository(private val context: Context) {
 
     val angleMode: Flow<AngleMode> = appContext.dataStore.data.map { prefs ->
         if (prefs[Keys.ANGLE_MODE] == AngleMode.RAD.name) AngleMode.RAD else AngleMode.DEG
+    }
+
+    val calcSoundEnabled: Flow<Boolean> = appContext.dataStore.data.map { prefs ->
+        prefs[Keys.CALC_SOUND_ENABLED] ?: true
     }
 
     suspend fun setCurrencySymbol(symbol: String) {
@@ -39,6 +45,12 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setAngleMode(mode: AngleMode) {
         appContext.dataStore.edit { prefs ->
             prefs[Keys.ANGLE_MODE] = mode.name
+        }
+    }
+
+    suspend fun setCalcSoundEnabled(enabled: Boolean) {
+        appContext.dataStore.edit { prefs ->
+            prefs[Keys.CALC_SOUND_ENABLED] = enabled
         }
     }
 }

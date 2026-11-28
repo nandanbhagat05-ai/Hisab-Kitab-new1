@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.CalcHistoryEntry
 import com.example.data.CurrencyFormatter
+import com.example.data.CurrencyRateService
+import com.example.data.CurrencyRatesSnapshot
 import com.example.data.HisabCalcRepository
 import com.example.data.KhataParty
 import com.example.data.LedgerTransaction
@@ -93,6 +95,15 @@ class HisabCalcViewModel(
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         initialValue = true
     )
+
+    val currencyRatesState: StateFlow<CurrencyRatesSnapshot> = preferencesRepository.currencyRatesCache.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        initialValue = CurrencyRateService.parseRatesCache(null)
+    )
+
+    private val _isRefreshingRates = MutableStateFlow(false)
+    val isRefreshingRates: StateFlow<Boolean> = _isRefreshingRates.asStateFlow()
 
     private val _calculatorState = MutableStateFlow(CalculatorUiState())
     val calculatorState: StateFlow<CalculatorUiState> = _calculatorState.asStateFlow()
@@ -469,6 +480,37 @@ class HisabCalcViewModel(
             preferencesRepository.setCalcSoundEnabled(next)
         }
         _events.tryEmit(if (next) "Dialpad sound ON" else "Dialpad sound muted")
+    }
+
+    fun refreshCurrencyRates() {
+        if (_isRefreshingRates.value) return
+        viewModelScope.launch {
+            _isRefreshingRates.value = true
+            val res = CurrencyRateService.fetchLiveUsdRates()
+            res.onSuccess { snapshot ->
+                preferencesRepository.saveCurrencyRates(snapshot)
+                _events.tryEmit("Live currency rates updated")
+            }.onFailure { err ->
+                _events.tryEmit(err.localizedMessage ?: "Offline: using saved rates")
+            }
+            _isRefreshingRates.value = false
+        }
+    }
+
+    fun saveQuickHisaab(note: String, amountRaw: String, isCashIn: Boolean): Boolean {
+        val cleanNote = note.trim()
+        if (cleanNote.isEmpty()) {
+            _events.tryEmit("Enter a note (e.g. Bijli bill)")
+            return false
+        }
+        return addTransaction(
+            party = null,
+            txType = if (isCashIn) TxType.GOT else TxType.GAVE,
+            amountRaw = amountRaw,
+            category = "Hisaab Book",
+            note = cleanNote,
+            txDateEpochMs = System.currentTimeMillis()
+        )
     }
 
     // --- KHATABOOK & HISABKITAB ACTIONS ---

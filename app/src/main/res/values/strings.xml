@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">HisabCalc</string>
-    <string name="nav_calculator">Calculator</string>
-    <string name="nav_cash_counter">Cash</string>
-    <string name="nav_ledger">Khata</string>
-    <string name="nav_schedule">Dates &amp; Dues</string>
+    <string name="tab_basic">Basic</string>
+    <string name="tab_finance">Finance</string>
+    <string name="tab_student">Student</string>
+    <string name="tab_daily_life">Daily Life</string>
 </resources>

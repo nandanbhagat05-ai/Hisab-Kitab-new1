@@ -20,6 +20,7 @@ class UserPreferencesRepository(private val context: Context) {
         val CURRENCY_SYMBOL = stringPreferencesKey("currency_symbol")
         val ANGLE_MODE = stringPreferencesKey("angle_mode")
         val CALC_SOUND_ENABLED = booleanPreferencesKey("calc_sound_enabled")
+        val CURRENCY_RATES_CACHE = stringPreferencesKey("currency_rates_cache")
     }
 
     val currencySymbol: Flow<String> = appContext.dataStore.data.map { prefs ->
@@ -33,6 +34,10 @@ class UserPreferencesRepository(private val context: Context) {
 
     val calcSoundEnabled: Flow<Boolean> = appContext.dataStore.data.map { prefs ->
         prefs[Keys.CALC_SOUND_ENABLED] ?: true
+    }
+
+    val currencyRatesCache: Flow<CurrencyRatesSnapshot> = appContext.dataStore.data.map { prefs ->
+        CurrencyRateService.parseRatesCache(prefs[Keys.CURRENCY_RATES_CACHE])
     }
 
     suspend fun setCurrencySymbol(symbol: String) {
@@ -51,6 +56,13 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setCalcSoundEnabled(enabled: Boolean) {
         appContext.dataStore.edit { prefs ->
             prefs[Keys.CALC_SOUND_ENABLED] = enabled
+        }
+    }
+
+    suspend fun saveCurrencyRates(snapshot: CurrencyRatesSnapshot) {
+        val encoded = CurrencyRateService.serializeRatesCache(snapshot)
+        appContext.dataStore.edit { prefs ->
+            prefs[Keys.CURRENCY_RATES_CACHE] = encoded
         }
     }
 }

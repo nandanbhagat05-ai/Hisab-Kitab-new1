@@ -159,6 +159,49 @@ fun ScheduleScreen(
 }
 
 @Composable
+fun SchedulesTabContent(
+    schedulesState: UiState<SyncSnapshot<PaymentSchedule>>,
+    parties: List<KhataParty>,
+    currencySymbol: String,
+    onAddSchedule: (
+        title: String,
+        party: KhataParty?,
+        amountRaw: String,
+        direction: ScheduleDirection,
+        frequency: ScheduleFrequency,
+        customIntervalDays: Int,
+        startDate: CalendarDate,
+        totalInstallments: Int
+    ) -> Boolean,
+    onMarkSchedulePaid: (PaymentSchedule, List<KhataParty>) -> Unit,
+    onDeleteSchedule: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var showCreateScheduleSheet by remember { mutableStateOf(false) }
+
+    RecurringSchedulesPane(
+        schedulesState = schedulesState,
+        parties = parties,
+        currencySymbol = currencySymbol,
+        onOpenCreate = { showCreateScheduleSheet = true },
+        onMarkPaid = { sched -> onMarkSchedulePaid(sched, parties) },
+        onDelete = onDeleteSchedule,
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+    )
+
+    if (showCreateScheduleSheet) {
+        CreateScheduleSheet(
+            currencySymbol = currencySymbol,
+            parties = parties,
+            onSave = onAddSchedule,
+            onDismiss = { showCreateScheduleSheet = false }
+        )
+    }
+}
+
+@Composable
 private fun RecurringSchedulesPane(
     schedulesState: UiState<SyncSnapshot<PaymentSchedule>>,
     parties: List<KhataParty>,
@@ -615,7 +658,7 @@ private fun CreateScheduleSheet(
 }
 
 @Composable
-private fun DateCalculatorPane(modifier: Modifier = Modifier) {
+fun DateCalculatorPane(modifier: Modifier = Modifier) {
     val today = remember { CalendarDate.today() }
     var startDate by remember { mutableStateOf(today) }
     var endDate by remember { mutableStateOf(DateAndAgeEngine.addMonths(today, 1)) }
@@ -836,7 +879,7 @@ private fun DateCalculatorPane(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun AgeCalculatorPane(modifier: Modifier = Modifier) {
+fun AgeCalculatorPane(modifier: Modifier = Modifier) {
     val today = remember { CalendarDate.today() }
     var birthDate by remember { mutableStateOf(CalendarDate(1998, 5, 15)) }
     var asOfDate by remember { mutableStateOf(today) }

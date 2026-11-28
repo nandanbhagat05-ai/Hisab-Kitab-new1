@@ -95,6 +95,7 @@ fun CalculatorScreen(
     onDeleteHistoryEntry: (String) -> Unit,
     onClearHistory: (List<CalcHistoryEntry>) -> Unit,
     onSendResultToLedger: (String) -> Unit,
+    forcedScientificMode: Boolean? = null,
     modifier: Modifier = Modifier
 ) {
     val soundPlayer = remember { CalculatorSoundPlayer() }
@@ -119,6 +120,7 @@ fun CalculatorScreen(
             ) {
                 CalculatorMainPane(
                     state = state,
+                    forcedScientificMode = forcedScientificMode,
                     secondSciPage = secondSciPage,
                     onToggleSciPage = { secondSciPage = !secondSciPage },
                     historyCount = historyCount,
@@ -167,6 +169,7 @@ fun CalculatorScreen(
         } else {
             CalculatorMainPane(
                 state = state,
+                forcedScientificMode = forcedScientificMode,
                 secondSciPage = secondSciPage,
                 onToggleSciPage = { secondSciPage = !secondSciPage },
                 historyCount = historyCount,
@@ -229,6 +232,7 @@ fun CalculatorScreen(
 @Composable
 private fun CalculatorMainPane(
     state: CalculatorUiState,
+    forcedScientificMode: Boolean?,
     secondSciPage: Boolean,
     onToggleSciPage: () -> Unit,
     historyCount: Int,
@@ -255,6 +259,7 @@ private fun CalculatorMainPane(
 ) {
     val haptics = LocalHapticFeedback.current
     val view = LocalView.current
+    val effectiveSci = forcedScientificMode ?: state.scientificExpanded
 
     Column(
         modifier = modifier,
@@ -267,44 +272,48 @@ private fun CalculatorMainPane(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(
-                    selected = true,
-                    onClick = {
-                        if (soundEnabled) soundPlayer.playMemoryOrToggle(view)
-                        onToggleAngleMode()
-                    },
-                    label = {
-                        Text(
-                            text = if (state.angleMode == AngleMode.DEG) "DEG" else "RAD",
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
-                    modifier = Modifier.testTag("angle_mode_toggle")
-                )
-                FilterChip(
-                    selected = state.scientificExpanded,
-                    onClick = {
-                        if (soundEnabled) soundPlayer.playMemoryOrToggle(view)
-                        onToggleScientific()
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Science,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = if (state.scientificExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    },
-                    label = { Text("Sci") },
-                    modifier = Modifier.testTag("scientific_toggle")
-                )
+                if (effectiveSci) {
+                    FilterChip(
+                        selected = true,
+                        onClick = {
+                            if (soundEnabled) soundPlayer.playMemoryOrToggle(view)
+                            onToggleAngleMode()
+                        },
+                        label = {
+                            Text(
+                                text = if (state.angleMode == AngleMode.DEG) "DEG" else "RAD",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        modifier = Modifier.testTag("angle_mode_toggle")
+                    )
+                }
+                if (forcedScientificMode == null) {
+                    FilterChip(
+                        selected = state.scientificExpanded,
+                        onClick = {
+                            if (soundEnabled) soundPlayer.playMemoryOrToggle(view)
+                            onToggleScientific()
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Science,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = if (state.scientificExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        label = { Text("Sci") },
+                        modifier = Modifier.testTag("scientific_toggle")
+                    )
+                }
                 Surface(
                     color = if (soundEnabled) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
@@ -529,7 +538,7 @@ private fun CalculatorMainPane(
         }
 
         // Scientific Pad
-        AnimatedVisibility(visible = state.scientificExpanded) {
+        AnimatedVisibility(visible = effectiveSci) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val sciRows = if (!secondSciPage) {
                     listOf(

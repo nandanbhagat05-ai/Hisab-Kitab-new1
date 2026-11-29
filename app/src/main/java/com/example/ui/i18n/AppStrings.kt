@@ -19,6 +19,55 @@ enum class AppLanguage(
     }
 }
 
+data class CashCounterStrings(
+    val cashCounterTitle: String,
+    val pcsUnit: String,
+    val toKhata: String,
+    val toCalc: String,
+    val expectedTargetCash: String,
+    val enterAmountToTallyPayer: String,
+    val otherPlusHint: String,
+    val onlineAmountLabel: String,
+    val otherMinusHint: String,
+    val saveOutBtn: String,
+    val viewEntryBtn: String,
+    val saveInBtn: String,
+    val receiptBtn: String,
+    val incomeExpenseBtn: String,
+    val speakAmountDesc: String,
+    val enterCashFirstMsg: String,
+    val clearBtn: String,
+    val exactMatch: String,
+    val excessPrefix: String,
+    val shortByPrefix: String,
+    val cashBreakdownCopied: String
+)
+
+data class DailyLifeStrings(
+    val toolHisaabBook: String,
+    val toolVoiceCalc: String,
+    val toolCurrency: String,
+    val quickHisaabBookTitle: String,
+    val shareBtn: String,
+    val kharchOut: String,
+    val aamdaniIn: String,
+    val noteHint: String,
+    val amtShortLabel: String,
+    val saveHisaabBookBtn: String,
+    val noHisaabNotes: String,
+    val voiceCalcTitle: String,
+    val voiceCalcSubtitle: String,
+    val listeningTapStop: String,
+    val tapMicSpeak: String,
+    val spokenQueryLabel: String,
+    val saveResultHisaabBtn: String,
+    val currencyConverterTitle: String,
+    val liveRateBtn: String,
+    val fromCurrency: String,
+    val toCurrency: String,
+    val allCurrenciesComparison: String
+)
+
 data class AppStrings(
     // Shell & Top Tabs
     val tabBasic: String,
@@ -109,16 +158,7 @@ data class AppStrings(
     val shareSplitWhatsapp: String,
 
     // Cash Counter
-    val cashCounterTitle: String,
-    val pcsUnit: String,
-    val toKhata: String,
-    val toCalc: String,
-    val expectedTargetCash: String,
-    val clearBtn: String,
-    val exactMatch: String,
-    val excessPrefix: String,
-    val shortByPrefix: String,
-    val cashBreakdownCopied: String,
+    val cash: CashCounterStrings,
 
     // Khata & Ledger
     val khataTitle: String,
@@ -230,28 +270,7 @@ data class AppStrings(
     val allEquivalents: String,
 
     // Daily Life Hub
-    val toolHisaabBook: String,
-    val toolVoiceCalc: String,
-    val toolCurrency: String,
-    val quickHisaabBookTitle: String,
-    val shareBtn: String,
-    val kharchOut: String,
-    val aamdaniIn: String,
-    val noteHint: String,
-    val amtShortLabel: String,
-    val saveHisaabBookBtn: String,
-    val noHisaabNotes: String,
-    val voiceCalcTitle: String,
-    val voiceCalcSubtitle: String,
-    val listeningTapStop: String,
-    val tapMicSpeak: String,
-    val spokenQueryLabel: String,
-    val saveResultHisaabBtn: String,
-    val currencyConverterTitle: String,
-    val liveRateBtn: String,
-    val fromCurrency: String,
-    val toCurrency: String,
-    val allCurrenciesComparison: String,
+    val dailyLife: DailyLifeStrings,
 
     // Floating Mini Calc, Share Sheet & Settings
     val miniCalcTitle: String,
@@ -277,7 +296,52 @@ data class AppStrings(
     val ledgerCurrencyHeading: String,
     val doneBtn: String,
     val selectBtn: String
-)
+) {
+    val cashCounterTitle: String get() = cash.cashCounterTitle
+    val pcsUnit: String get() = cash.pcsUnit
+    val toKhata: String get() = cash.toKhata
+    val toCalc: String get() = cash.toCalc
+    val expectedTargetCash: String get() = cash.expectedTargetCash
+    val enterAmountToTallyPayer: String get() = cash.enterAmountToTallyPayer
+    val otherPlusHint: String get() = cash.otherPlusHint
+    val onlineAmountLabel: String get() = cash.onlineAmountLabel
+    val otherMinusHint: String get() = cash.otherMinusHint
+    val saveOutBtn: String get() = cash.saveOutBtn
+    val viewEntryBtn: String get() = cash.viewEntryBtn
+    val saveInBtn: String get() = cash.saveInBtn
+    val receiptBtn: String get() = cash.receiptBtn
+    val incomeExpenseBtn: String get() = cash.incomeExpenseBtn
+    val speakAmountDesc: String get() = cash.speakAmountDesc
+    val enterCashFirstMsg: String get() = cash.enterCashFirstMsg
+    val clearBtn: String get() = cash.clearBtn
+    val exactMatch: String get() = cash.exactMatch
+    val excessPrefix: String get() = cash.excessPrefix
+    val shortByPrefix: String get() = cash.shortByPrefix
+    val cashBreakdownCopied: String get() = cash.cashBreakdownCopied
+
+    val toolHisaabBook: String get() = dailyLife.toolHisaabBook
+    val toolVoiceCalc: String get() = dailyLife.toolVoiceCalc
+    val toolCurrency: String get() = dailyLife.toolCurrency
+    val quickHisaabBookTitle: String get() = dailyLife.quickHisaabBookTitle
+    val shareBtn: String get() = dailyLife.shareBtn
+    val kharchOut: String get() = dailyLife.kharchOut
+    val aamdaniIn: String get() = dailyLife.aamdaniIn
+    val noteHint: String get() = dailyLife.noteHint
+    val amtShortLabel: String get() = dailyLife.amtShortLabel
+    val saveHisaabBookBtn: String get() = dailyLife.saveHisaabBookBtn
+    val noHisaabNotes: String get() = dailyLife.noHisaabNotes
+    val voiceCalcTitle: String get() = dailyLife.voiceCalcTitle
+    val voiceCalcSubtitle: String get() = dailyLife.voiceCalcSubtitle
+    val listeningTapStop: String get() = dailyLife.listeningTapStop
+    val tapMicSpeak: String get() = dailyLife.tapMicSpeak
+    val spokenQueryLabel: String get() = dailyLife.spokenQueryLabel
+    val saveResultHisaabBtn: String get() = dailyLife.saveResultHisaabBtn
+    val currencyConverterTitle: String get() = dailyLife.currencyConverterTitle
+    val liveRateBtn: String get() = dailyLife.liveRateBtn
+    val fromCurrency: String get() = dailyLife.fromCurrency
+    val toCurrency: String get() = dailyLife.toCurrency
+    val allCurrenciesComparison: String get() = dailyLife.allCurrenciesComparison
+}
 
 val EnglishStrings = AppStrings(
     tabBasic = "Basic",
@@ -364,16 +428,29 @@ val EnglishStrings = AppStrings(
     eachPersonPays = "Each Person Pays",
     shareSplitWhatsapp = "Share Split on WhatsApp",
 
-    cashCounterTitle = "Cash Denomination Counter",
-    pcsUnit = "pcs",
-    toKhata = "To Khata",
-    toCalc = "To Calc",
-    expectedTargetCash = "Expected / Target Cash",
-    clearBtn = "Clear",
-    exactMatch = "Exact Match with Target",
-    excessPrefix = "Excess:",
-    shortByPrefix = "Short by:",
-    cashBreakdownCopied = "Cash breakdown copied",
+    cash = CashCounterStrings(
+        cashCounterTitle = "Cash Denomination Counter",
+        pcsUnit = "pcs",
+        toKhata = "To Khata",
+        toCalc = "To Calc",
+        expectedTargetCash = "Expected / Target Cash",
+        enterAmountToTallyPayer = "Enter Amount to Tally Payer",
+        otherPlusHint = "other plus",
+        onlineAmountLabel = "online\nAmount",
+        otherMinusHint = "other minus",
+        saveOutBtn = "Save Out",
+        viewEntryBtn = "View Entry",
+        saveInBtn = "Save In",
+        receiptBtn = "Receipt",
+        incomeExpenseBtn = "Income - Expense",
+        speakAmountDesc = "Speak total amount",
+        enterCashFirstMsg = "Enter notes or amount first",
+        clearBtn = "Clear",
+        exactMatch = "Exact Match with Target",
+        excessPrefix = "Excess:",
+        shortByPrefix = "Short by:",
+        cashBreakdownCopied = "Cash breakdown copied"
+    ),
 
     khataTitle = "Khatabook & HisabKitab",
     youWillGet = "You Will Get",
@@ -481,28 +558,30 @@ val EnglishStrings = AppStrings(
     toUnit = "To Unit",
     allEquivalents = "All Equivalents",
 
-    toolHisaabBook = "Hisaab Book",
-    toolVoiceCalc = "Voice Calc",
-    toolCurrency = "Currency Converter",
-    quickHisaabBookTitle = "Quick Hisaab Book",
-    shareBtn = "Share",
-    kharchOut = "Kharch (Out)",
-    aamdaniIn = "Aamdani (In)",
-    noteHint = "Note (e.g. Bijli bill)",
-    amtShortLabel = "Amt",
-    saveHisaabBookBtn = "Save to Hisaab Book",
-    noHisaabNotes = "No notes saved yet. Add daily items like \"Bijli bill - 850\" above!",
-    voiceCalcTitle = "Voice Calculator (Hindi + English)",
-    voiceCalcSubtitle = "Speak or type: \"1200 ka 10% discount\", \"500 me 18% gst jodo\", \"250 guna 4\"",
-    listeningTapStop = "Listening... Tap to Stop",
-    tapMicSpeak = "Tap Mic & Speak",
-    spokenQueryLabel = "Spoken / Typed Query",
-    saveResultHisaabBtn = "Save Result to Hisaab Book",
-    currencyConverterTitle = "Currency Converter",
-    liveRateBtn = "Live Rate",
-    fromCurrency = "From",
-    toCurrency = "To",
-    allCurrenciesComparison = "All Currencies Comparison",
+    dailyLife = DailyLifeStrings(
+        toolHisaabBook = "Hisaab Book",
+        toolVoiceCalc = "Voice Calc",
+        toolCurrency = "Currency Converter",
+        quickHisaabBookTitle = "Quick Hisaab Book",
+        shareBtn = "Share",
+        kharchOut = "Kharch (Out)",
+        aamdaniIn = "Aamdani (In)",
+        noteHint = "Note (e.g. Bijli bill)",
+        amtShortLabel = "Amt",
+        saveHisaabBookBtn = "Save to Hisaab Book",
+        noHisaabNotes = "No notes saved yet. Add daily items like \"Bijli bill - 850\" above!",
+        voiceCalcTitle = "Voice Calculator (Hindi + English)",
+        voiceCalcSubtitle = "Speak or type: \"1200 ka 10% discount\", \"500 me 18% gst jodo\", \"250 guna 4\"",
+        listeningTapStop = "Listening... Tap to Stop",
+        tapMicSpeak = "Tap Mic & Speak",
+        spokenQueryLabel = "Spoken / Typed Query",
+        saveResultHisaabBtn = "Save Result to Hisaab Book",
+        currencyConverterTitle = "Currency Converter",
+        liveRateBtn = "Live Rate",
+        fromCurrency = "From",
+        toCurrency = "To",
+        allCurrenciesComparison = "All Currencies Comparison"
+    ),
 
     miniCalcTitle = "Mini Calc",
     overAppsBtn = "Over Apps",
@@ -614,16 +693,29 @@ val HindiStrings = AppStrings(
     eachPersonPays = "प्रति व्यक्ति हिस्सा",
     shareSplitWhatsapp = "WhatsApp पर भेजें",
 
-    cashCounterTitle = "नोट और सिक्के गिनने का काउंटर",
-    pcsUnit = "नग",
-    toKhata = "खाते में",
-    toCalc = "कैलकुलेटर में",
-    expectedTargetCash = "अपेक्षित / टारगेट कैश",
-    clearBtn = "साफ़ करें",
-    exactMatch = "टारगेट से बिल्कुल बराबर",
-    excessPrefix = "ज्यादा:",
-    shortByPrefix = "कम:",
-    cashBreakdownCopied = "कैश विवरण कॉपी हो गया",
+    cash = CashCounterStrings(
+        cashCounterTitle = "नोट और सिक्के गिनने का काउंटर",
+        pcsUnit = "नग",
+        toKhata = "खाते में",
+        toCalc = "कैलकुलेटर में",
+        expectedTargetCash = "अपेक्षित / टारगेट कैश",
+        enterAmountToTallyPayer = "मिलान करने के लिए राशि लिखें",
+        otherPlusHint = "अन्य जमा",
+        onlineAmountLabel = "ऑनलाइन\nराशि",
+        otherMinusHint = "अन्य घटाएँ",
+        saveOutBtn = "खर्च सेव",
+        viewEntryBtn = "एंट्री देखें",
+        saveInBtn = "जमा सेव",
+        receiptBtn = "रसीद",
+        incomeExpenseBtn = "आवक - जावक",
+        speakAmountDesc = "राशि बोलकर सुनें",
+        enterCashFirstMsg = "पहले नोट या राशि दर्ज करें",
+        clearBtn = "साफ़ करें",
+        exactMatch = "टारगेट से बिल्कुल बराबर",
+        excessPrefix = "ज्यादा:",
+        shortByPrefix = "कम:",
+        cashBreakdownCopied = "कैश विवरण कॉपी हो गया"
+    ),
 
     khataTitle = "खाताबुक और हिसाबकिताब",
     youWillGet = "आपको मिलेंगे",
@@ -731,28 +823,30 @@ val HindiStrings = AppStrings(
     toUnit = "में (To)",
     allEquivalents = "सभी इकाइयों में मान",
 
-    toolHisaabBook = "हिसाब बुक",
-    toolVoiceCalc = "बोलकर हिसाब",
-    toolCurrency = "करेंसी कन्वर्टर",
-    quickHisaabBookTitle = "तुरंत हिसाब बुक",
-    shareBtn = "शेयर",
-    kharchOut = "खर्च (Out)",
-    aamdaniIn = "आमदनी (In)",
-    noteHint = "नोट (जैसे बिजली बिल)",
-    amtShortLabel = "राशि",
-    saveHisaabBookBtn = "हिसाब बुक में सेव करें",
-    noHisaabNotes = "अभी कोई नोट सेव नहीं है। ऊपर \"बिजली बिल - 850\" जैसा नोट जोड़ें!",
-    voiceCalcTitle = "वॉइस कैलकुलेटर (हिन्दी + अंग्रेज़ी)",
-    voiceCalcSubtitle = "बोलें या लिखें: \"1200 ka 10% discount\", \"500 me 18% gst jodo\", \"250 guna 4\"",
-    listeningTapStop = "सुन रहे हैं... रोकने के लिए टैप करें",
-    tapMicSpeak = "माइक दबाएँ और बोलें",
-    spokenQueryLabel = "बोला या लिखा गया सवाल",
-    saveResultHisaabBtn = "जवाब हिसाब बुक में सेव करें",
-    currencyConverterTitle = "मुद्रा (करेंसी) कन्वर्टर",
-    liveRateBtn = "लाइव रेट",
-    fromCurrency = "से",
-    toCurrency = "में",
-    allCurrenciesComparison = "सभी मुद्राओं की तुलना",
+    dailyLife = DailyLifeStrings(
+        toolHisaabBook = "हिसाब बुक",
+        toolVoiceCalc = "बोलकर हिसाब",
+        toolCurrency = "करेंसी कन्वर्टर",
+        quickHisaabBookTitle = "तुरंत हिसाब बुक",
+        shareBtn = "शेयर",
+        kharchOut = "खर्च (Out)",
+        aamdaniIn = "आमदनी (In)",
+        noteHint = "नोट (जैसे बिजली बिल)",
+        amtShortLabel = "राशि",
+        saveHisaabBookBtn = "हिसाब बुक में सेव करें",
+        noHisaabNotes = "अभी कोई नोट सेव नहीं है। ऊपर \"बिजली बिल - 850\" जैसा नोट जोड़ें!",
+        voiceCalcTitle = "वॉइस कैलकुलेटर (हिन्दी + अंग्रेज़ी)",
+        voiceCalcSubtitle = "बोलें या लिखें: \"1200 ka 10% discount\", \"500 me 18% gst jodo\", \"250 guna 4\"",
+        listeningTapStop = "सुन रहे हैं... रोकने के लिए टैप करें",
+        tapMicSpeak = "माइक दबाएँ और बोलें",
+        spokenQueryLabel = "बोला या लिखा गया सवाल",
+        saveResultHisaabBtn = "जवाब हिसाब बुक में सेव करें",
+        currencyConverterTitle = "मुद्रा (करेंसी) कन्वर्टर",
+        liveRateBtn = "लाइव रेट",
+        fromCurrency = "से",
+        toCurrency = "में",
+        allCurrenciesComparison = "सभी मुद्राओं की तुलना"
+    ),
 
     miniCalcTitle = "मिनी कैल्क",
     overAppsBtn = "अन्य ऐप्स पर",
@@ -864,16 +958,29 @@ val HinglishStrings = AppStrings(
     eachPersonPays = "Har Ek Ka Hissa",
     shareSplitWhatsapp = "WhatsApp Par Bhejein",
 
-    cashCounterTitle = "Cash Note & Coin Counter",
-    pcsUnit = "note",
-    toKhata = "Khate Me",
-    toCalc = "Calc Me",
-    expectedTargetCash = "Target Cash (Optional)",
-    clearBtn = "Saaf",
-    exactMatch = "Target Se Bilkul Match",
-    excessPrefix = "Zyada:",
-    shortByPrefix = "Kam:",
-    cashBreakdownCopied = "Cash hisaab copy ho gaya",
+    cash = CashCounterStrings(
+        cashCounterTitle = "Cash Note & Coin Counter",
+        pcsUnit = "note",
+        toKhata = "Khate Me",
+        toCalc = "Calc Me",
+        expectedTargetCash = "Target Cash (Optional)",
+        enterAmountToTallyPayer = "Tally Karne Ke Liye Rakam Dalein",
+        otherPlusHint = "other plus",
+        onlineAmountLabel = "online\nAmount",
+        otherMinusHint = "other minus",
+        saveOutBtn = "Save Out",
+        viewEntryBtn = "View Entry",
+        saveInBtn = "Save In",
+        receiptBtn = "Receipt",
+        incomeExpenseBtn = "Income - Expense",
+        speakAmountDesc = "Total bolkar sunein",
+        enterCashFirstMsg = "Pehle note ya rakam bharein",
+        clearBtn = "Saaf",
+        exactMatch = "Target Se Bilkul Match",
+        excessPrefix = "Zyada:",
+        shortByPrefix = "Kam:",
+        cashBreakdownCopied = "Cash hisaab copy ho gaya"
+    ),
 
     khataTitle = "Khatabook & HisabKitab",
     youWillGet = "Aapko Milenge",
@@ -981,28 +1088,30 @@ val HinglishStrings = AppStrings(
     toUnit = "Kis Unit Me",
     allEquivalents = "Sabhi Units Me Answer",
 
-    toolHisaabBook = "Hisaab Book",
-    toolVoiceCalc = "Bolkar Calc",
-    toolCurrency = "Currency",
-    quickHisaabBookTitle = "Jhatpat Hisaab Book",
-    shareBtn = "Share",
-    kharchOut = "Kharch (Out)",
-    aamdaniIn = "Aamdani (In)",
-    noteHint = "Note (jaise Bijli bill)",
-    amtShortLabel = "Rakam",
-    saveHisaabBookBtn = "Hisaab Book Me Save Karein",
-    noHisaabNotes = "Abhi koi note save nahi hai. Upar \"Bijli bill - 850\" likhkar save karein!",
-    voiceCalcTitle = "Voice Calculator (Bolkar Hisaab)",
-    voiceCalcSubtitle = "Bolo ya likho: \"1200 ka 10% discount\", \"500 me 18% gst jodo\", \"250 guna 4\"",
-    listeningTapStop = "Sun rahe hain... Rokane ke liye tap karein",
-    tapMicSpeak = "Mic Dabayein & Bolein",
-    spokenQueryLabel = "Bola ya Likha Sawal",
-    saveResultHisaabBtn = "Answer Hisaab Book Me Save Karein",
-    currencyConverterTitle = "Currency Converter",
-    liveRateBtn = "Live Rate",
-    fromCurrency = "Se",
-    toCurrency = "Me",
-    allCurrenciesComparison = "Sabhi Currencies Ka Rate",
+    dailyLife = DailyLifeStrings(
+        toolHisaabBook = "Hisaab Book",
+        toolVoiceCalc = "Bolkar Calc",
+        toolCurrency = "Currency",
+        quickHisaabBookTitle = "Jhatpat Hisaab Book",
+        shareBtn = "Share",
+        kharchOut = "Kharch (Out)",
+        aamdaniIn = "Aamdani (In)",
+        noteHint = "Note (jaise Bijli bill)",
+        amtShortLabel = "Rakam",
+        saveHisaabBookBtn = "Hisaab Book Me Save Karein",
+        noHisaabNotes = "Abhi koi note save nahi hai. Upar \"Bijli bill - 850\" likhkar save karein!",
+        voiceCalcTitle = "Voice Calculator (Bolkar Hisaab)",
+        voiceCalcSubtitle = "Bolo ya likho: \"1200 ka 10% discount\", \"500 me 18% gst jodo\", \"250 guna 4\"",
+        listeningTapStop = "Sun rahe hain... Rokane ke liye tap karein",
+        tapMicSpeak = "Mic Dabayein & Bolein",
+        spokenQueryLabel = "Bola ya Likha Sawal",
+        saveResultHisaabBtn = "Answer Hisaab Book Me Save Karein",
+        currencyConverterTitle = "Currency Converter",
+        liveRateBtn = "Live Rate",
+        fromCurrency = "Se",
+        toCurrency = "Me",
+        allCurrenciesComparison = "Sabhi Currencies Ka Rate"
+    ),
 
     miniCalcTitle = "Mini Calc",
     overAppsBtn = "Apps Ke Upar",
@@ -1114,16 +1223,29 @@ val MarathiStrings = AppStrings(
     eachPersonPays = "प्रत्येक व्यक्तीचा वाटा",
     shareSplitWhatsapp = "WhatsApp वर पाठवा",
 
-    cashCounterTitle = "नोटा आणि नाणी मोजणी काउंटर",
-    pcsUnit = "नग",
-    toKhata = "खात्यात",
-    toCalc = "कॅल्कमध्ये",
-    expectedTargetCash = "अपेक्षित रोख रक्कम",
-    clearBtn = "पुसा",
-    exactMatch = "लक्ष्याशी तंतोतंत जुळते",
-    excessPrefix = "जास्त:",
-    shortByPrefix = "कमी:",
-    cashBreakdownCopied = "रोख तपशील कॉपी झाला",
+    cash = CashCounterStrings(
+        cashCounterTitle = "नोटा आणि नाणी मोजणी काउंटर",
+        pcsUnit = "नग",
+        toKhata = "खात्यात",
+        toCalc = "कॅल्कमध्ये",
+        expectedTargetCash = "अपेक्षित रोख रक्कम",
+        enterAmountToTallyPayer = "जुळवणीसाठी रक्कम टाका",
+        otherPlusHint = "इतर जमा",
+        onlineAmountLabel = "ऑनलाइन\nरक्कम",
+        otherMinusHint = "इतर वजा",
+        saveOutBtn = "खर्च सेव्ह",
+        viewEntryBtn = "नोंद पहा",
+        saveInBtn = "जमा सेव्ह",
+        receiptBtn = "पावती",
+        incomeExpenseBtn = "जमा - खर्च",
+        speakAmountDesc = "रक्कम ऐका",
+        enterCashFirstMsg = "आधी नोटा किंवा रक्कम भरा",
+        clearBtn = "पुसा",
+        exactMatch = "लक्ष्याशी तंतोतंत जुळते",
+        excessPrefix = "जास्त:",
+        shortByPrefix = "कमी:",
+        cashBreakdownCopied = "रोख तपशील कॉपी झाला"
+    ),
 
     khataTitle = "खाताबुक आणि हिशोब",
     youWillGet = "तुम्हाला मिळतील",
@@ -1231,28 +1353,30 @@ val MarathiStrings = AppStrings(
     toUnit = "मध्ये (To)",
     allEquivalents = "सर्व एककांमधील उत्तरे",
 
-    toolHisaabBook = "हिशोब बुक",
-    toolVoiceCalc = "बोलून हिशोब",
-    toolCurrency = "चलन कन्वर्टर",
-    quickHisaabBookTitle = "झटपट हिशोब बुक",
-    shareBtn = "शेअर",
-    kharchOut = "खर्च (Out)",
-    aamdaniIn = "उत्पन्न (In)",
-    noteHint = "टीप (उदा. वीज बिल)",
-    amtShortLabel = "रक्कम",
-    saveHisaabBookBtn = "हिशोब बुकमध्ये सेव्ह करा",
-    noHisaabNotes = "अद्याप कोणतीही टीप नाही. वर \"वीज बिल - 850\" सारखी नोंद जोडा!",
-    voiceCalcTitle = "व्हॉइस कॅल्क्युलेटर",
-    voiceCalcSubtitle = "बोला किंवा लिहा: \"1200 ka 10% discount\", \"500 me 18% gst jodo\"",
-    listeningTapStop = "ऐकत आहे... थांबवण्यासाठी टॅप करा",
-    tapMicSpeak = "माइक दाबा आणि बोला",
-    spokenQueryLabel = "बोललेला किंवा लिहिलेला प्रश्न",
-    saveResultHisaabBtn = "उत्तर हिशोब बुकमध्ये सेव्ह करा",
-    currencyConverterTitle = "चलन (Currency) कन्वर्टर",
-    liveRateBtn = "लाइव्ह दर",
-    fromCurrency = "पासून",
-    toCurrency = "मध्ये",
-    allCurrenciesComparison = "सर्व चलनांची तुलना",
+    dailyLife = DailyLifeStrings(
+        toolHisaabBook = "हिशोब बुक",
+        toolVoiceCalc = "बोलून हिशोब",
+        toolCurrency = "चलन कन्वर्टर",
+        quickHisaabBookTitle = "झटपट हिशोब बुक",
+        shareBtn = "शेअर",
+        kharchOut = "खर्च (Out)",
+        aamdaniIn = "उत्पन्न (In)",
+        noteHint = "टीप (उदा. वीज बिल)",
+        amtShortLabel = "रक्कम",
+        saveHisaabBookBtn = "हिशोब बुकमध्ये सेव्ह करा",
+        noHisaabNotes = "अद्याप कोणतीही टीप नाही. वर \"वीज बिल - 850\" सारखी नोंद जोडा!",
+        voiceCalcTitle = "व्हॉइस कॅल्क्युलेटर",
+        voiceCalcSubtitle = "बोला किंवा लिहा: \"1200 ka 10% discount\", \"500 me 18% gst jodo\"",
+        listeningTapStop = "ऐकत आहे... थांबवण्यासाठी टॅप करा",
+        tapMicSpeak = "माइक दाबा आणि बोला",
+        spokenQueryLabel = "बोललेला किंवा लिहिलेला प्रश्न",
+        saveResultHisaabBtn = "उत्तर हिशोब बुकमध्ये सेव्ह करा",
+        currencyConverterTitle = "चलन (Currency) कन्वर्टर",
+        liveRateBtn = "लाइव्ह दर",
+        fromCurrency = "पासून",
+        toCurrency = "मध्ये",
+        allCurrenciesComparison = "सर्व चलनांची तुलना"
+    ),
 
     miniCalcTitle = "मिनी कॅल्क",
     overAppsBtn = "इतर अ‍ॅप्सवर",

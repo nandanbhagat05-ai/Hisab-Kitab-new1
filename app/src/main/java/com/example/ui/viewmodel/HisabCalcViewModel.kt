@@ -121,6 +121,12 @@ class HisabCalcViewModel(
     private val _cashTargetRaw = MutableStateFlow("")
     val cashTargetRaw: StateFlow<String> = _cashTargetRaw.asStateFlow()
 
+    private val _cashOtherPlusRaw = MutableStateFlow("")
+    val cashOtherPlusRaw: StateFlow<String> = _cashOtherPlusRaw.asStateFlow()
+
+    private val _cashOtherMinusRaw = MutableStateFlow("")
+    val cashOtherMinusRaw: StateFlow<String> = _cashOtherMinusRaw.asStateFlow()
+
     val calcHistoryState: StateFlow<UiState<SyncSnapshot<CalcHistoryEntry>>> =
         wrapStream(repository.observeCalcHistory(), "calc_history")
 
@@ -450,9 +456,19 @@ class HisabCalcViewModel(
         _cashTargetRaw.value = raw
     }
 
+    fun onCashOtherPlusChanged(raw: String) {
+        _cashOtherPlusRaw.value = raw
+    }
+
+    fun onCashOtherMinusChanged(raw: String) {
+        _cashOtherMinusRaw.value = raw
+    }
+
     fun onResetCashCounter() {
         _cashCounts.value = emptyMap()
         _cashTargetRaw.value = ""
+        _cashOtherPlusRaw.value = ""
+        _cashOtherMinusRaw.value = ""
         _events.tryEmit("Cash counter cleared")
     }
 

@@ -58,6 +58,9 @@ fun FinanceHubScreen(
     schedulesState: UiState<SyncSnapshot<PaymentSchedule>>,
     cashCounts: Map<Long, Int>,
     cashTargetRaw: String,
+    cashOtherPlusRaw: String,
+    cashOtherMinusRaw: String,
+    appLanguage: com.example.ui.i18n.AppLanguage,
     isOnline: Boolean,
     isCloudSignedIn: Boolean,
     isSyncing: Boolean,
@@ -74,6 +77,8 @@ fun FinanceHubScreen(
     onCashCountChange: (Long, Int) -> Unit,
     onCashIncrement: (Long, Int) -> Unit,
     onCashTargetChange: (String) -> Unit,
+    onCashOtherPlusChange: (String) -> Unit,
+    onCashOtherMinusChange: (String) -> Unit,
     onCashReset: () -> Unit,
     onAddSchedule: (String, KhataParty?, String, ScheduleDirection, ScheduleFrequency, Int, CalendarDate, Int) -> Boolean,
     onMarkSchedulePaid: (PaymentSchedule, List<KhataParty>) -> Unit,
@@ -123,13 +128,28 @@ fun FinanceHubScreen(
                 )
                 FinanceTool.CASH_COUNT -> CashCounterScreen(
                     currencySymbol = currencySymbol,
+                    appLanguage = appLanguage,
                     counts = cashCounts,
                     targetRaw = cashTargetRaw,
+                    otherPlusRaw = cashOtherPlusRaw,
+                    otherMinusRaw = cashOtherMinusRaw,
                     onCountChange = onCashCountChange,
                     onIncrement = onCashIncrement,
                     onTargetChange = onCashTargetChange,
+                    onOtherPlusChange = onCashOtherPlusChange,
+                    onOtherMinusChange = onCashOtherMinusChange,
                     onReset = onCashReset,
-                    onSendToLedger = onSendToKhata,
+                    onSaveCashEntry = { isCashIn, amountPlain, note, txDateEpochMs ->
+                        onAddTransaction(
+                            null,
+                            if (isCashIn) TxType.GOT else TxType.GAVE,
+                            amountPlain,
+                            "Cash Counter",
+                            note,
+                            txDateEpochMs
+                        )
+                    },
+                    onViewEntries = { onSelectTool(FinanceTool.KHATA) },
                     onSendToCalculator = onSendToCalculator,
                     onShowMessage = onShowMessage
                 )

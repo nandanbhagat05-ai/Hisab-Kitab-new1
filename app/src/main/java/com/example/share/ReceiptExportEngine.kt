@@ -173,13 +173,37 @@ object ReceiptExportEngine {
         currencySymbol: String
     ): StatementDocumentData {
         val activeRows = summary.rows.filter { it.count > 0 }
-        val rows = activeRows.map { row ->
-            StatementLineItem(
-                primaryText = "${row.denomination.label} × ${row.count} pcs",
-                secondaryText = if (row.denomination.isCoin) "Coin Denomination" else "Currency Note",
-                amountText = CurrencyFormatter.formatCents(row.subtotalCents, currencySymbol),
-                isPositive = true
-            )
+        val rows = buildList {
+            activeRows.forEach { row ->
+                add(
+                    StatementLineItem(
+                        primaryText = "${row.denomination.label} × ${row.count} pcs",
+                        secondaryText = if (row.denomination.isCoin) "Coin Denomination" else "Currency Note",
+                        amountText = CurrencyFormatter.formatCents(row.subtotalCents, currencySymbol),
+                        isPositive = true
+                    )
+                )
+            }
+            if (summary.otherPlusCents > 0L) {
+                add(
+                    StatementLineItem(
+                        primaryText = "Online / Other (+)",
+                        secondaryText = "Added Amount",
+                        amountText = "+${CurrencyFormatter.formatCents(summary.otherPlusCents, currencySymbol)}",
+                        isPositive = true
+                    )
+                )
+            }
+            if (summary.otherMinusCents > 0L) {
+                add(
+                    StatementLineItem(
+                        primaryText = "Other (-)",
+                        secondaryText = "Deducted Amount",
+                        amountText = "-${CurrencyFormatter.formatCents(summary.otherMinusCents, currencySymbol)}",
+                        isPositive = false
+                    )
+                )
+            }
         }
         val targetText = summary.targetCents?.let {
             CurrencyFormatter.formatCents(it, currencySymbol)

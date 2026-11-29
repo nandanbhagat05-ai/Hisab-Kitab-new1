@@ -16,6 +16,9 @@ data class CashTallyRow(
 
 data class CashTallySummary(
     val rows: List<CashTallyRow>,
+    val notesTotalCents: Long = 0L,
+    val otherPlusCents: Long = 0L,
+    val otherMinusCents: Long = 0L,
     val totalCents: Long,
     val totalPieces: Int,
     val amountInWords: String,
@@ -80,16 +83,18 @@ object CashDenominationEngine {
     fun calculateSummary(
         currencySymbol: String,
         counts: Map<Long, Int>,
-        targetRaw: String = ""
+        targetRaw: String = "",
+        otherPlusRaw: String = "",
+        otherMinusRaw: String = ""
     ): CashTallySummary {
         val denoms = denominationsForCurrency(currencySymbol)
-        var totalCents = 0L
+        var notesTotalCents = 0L
         var totalPieces = 0
 
         val rows = denoms.map { denom ->
             val count = (counts[denom.cents] ?: 0).coerceIn(0, 999_999)
             val subtotal = denom.cents * count.toLong()
-            totalCents += subtotal
+            notesTotalCents += subtotal
             totalPieces += count
             CashTallyRow(
                 denomination = denom,
@@ -98,14 +103,21 @@ object CashDenominationEngine {
             )
         }
 
+        val otherPlusCents = CurrencyFormatter.parseAmountToCents(otherPlusRaw) ?: 0L
+        val otherMinusCents = CurrencyFormatter.parseAmountToCents(otherMinusRaw) ?: 0L
+        val netTotalCents = notesTotalCents + otherPlusCents - otherMinusCents
+
         val targetCents = CurrencyFormatter.parseAmountToCents(targetRaw)
-        val diff = targetCents?.let { totalCents - it }
+        val diff = targetCents?.let { netTotalCents - it }
 
         return CashTallySummary(
             rows = rows,
-            totalCents = totalCents,
+            notesTotalCents = notesTotalCents,
+            otherPlusCents = otherPlusCents,
+            otherMinusCents = otherMinusCents,
+            totalCents = netTotalCents,
             totalPieces = totalPieces,
-            amountInWords = formatAmountInWords(totalCents, currencySymbol),
+            amountInWords = formatAmountInWords(netTotalCents, currencySymbol),
             targetCents = targetCents,
             differenceCents = diff
         )
@@ -122,25 +134,48 @@ object CashDenominationEngine {
                 "${row.denomination.label} × ${row.count} = ${CurrencyFormatter.formatCents(row.subtotalCents, currencySymbol)}"
             )
         }
+        if (summary.otherPlusCents > 0L) {
+            appendLine("Online / Other (+): +${CurrencyFormatter.formatCents(summary.otherPlusCents, currencySymbol)}")
+        }
+        if (summary.otherMinusCents > 0L) {
+            appendLine("Other (-): -${CurrencyFormatter.formatCents(summary.otherMinusCents, currencySymbol)}")
+        }
         appendLine("--------------------")
         appendLine("Total Pieces: ${summary.totalPieces}")
         appendLine("Grand Total: ${CurrencyFormatter.formatCents(summary.totalCents, currencySymbol)}")
         append(summary.amountInWords)
     }
 
+    fun formatLedgerNote(summary: CashTallySummary, currencySymbol: String): String {
+        val parts = mutableListOf<String>()
+        summary.rows.filter { it.count > 0 }.forEach { row ->
+            parts.add("${row.denomination.label}×${row.count}")
+        }
+        if (summary.otherPlusCents > 0L) {
+            parts.add("+${CurrencyFormatter.formatCents(summary.otherPlusCents, currencySymbol)}")
+        }
+        if (summary.otherMinusCents > 0L) {
+            parts.add("-${CurrencyFormatter.formatCents(summary.otherMinusCents, currencySymbol)}")
+        }
+        return if (parts.isEmpty()) "Cash Counter Entry" else "Cash Count: ${parts.joinToString(", ")}"
+    }
+
     fun centsToPlainDecimal(cents: Long): String {
-        val whole = cents / 100L
-        val frac = (cents % 100L).toInt()
+        val absCents = kotlin.math.abs(cents)
+        val whole = absCents / 100L
+        val frac = (absCents % 100L).toInt()
+        val sign = if (cents < 0L) "-" else ""
         return if (frac == 0) {
-            whole.toString()
+            "$sign$whole"
         } else {
             val trimmed = String.format(java.util.Locale.US, "%d.%02d", whole, frac)
-            trimmed.trimEnd('0').trimEnd('.')
+            "$sign${trimmed.trimEnd('0').trimEnd('.')}"
         }
     }
 
     fun formatAmountInWords(cents: Long, currencySymbol: String): String {
-        if (cents <= 0L) return "Zero"
+        if (cents == 0L) return "Zero"
+        if (cents < 0L) return "Minus ${formatAmountInWords(-cents, currencySymbol)}"
         val major = cents / 100L
         val minor = (cents % 100L).toInt()
         val useIndianSystem = currencySymbol == "₹"

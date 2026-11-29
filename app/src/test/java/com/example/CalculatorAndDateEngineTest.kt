@@ -203,4 +203,22 @@ class CalculatorAndDateEngineTest {
             assertTrue(s.cashCounterTitle.isNotBlank())
         }
     }
+
+    @Test
+    fun cashCountSupportsOnlinePlusAndOtherMinus() {
+        val counts = mapOf(50000L to 2) // ₹1,000
+        val summary = CashDenominationEngine.calculateSummary(
+            currencySymbol = "₹",
+            counts = counts,
+            targetRaw = "1200",
+            otherPlusRaw = "350",
+            otherMinusRaw = "150"
+        )
+        assertEquals(100000L, summary.notesTotalCents)
+        assertEquals(35000L, summary.otherPlusCents)
+        assertEquals(15000L, summary.otherMinusCents)
+        assertEquals(120000L, summary.totalCents)
+        assertEquals(0L, summary.differenceCents)
+        assertEquals("One Thousand Two Hundred Rupees", summary.amountInWords)
+    }
 }

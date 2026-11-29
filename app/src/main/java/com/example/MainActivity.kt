@@ -192,6 +192,8 @@ fun MainFeatureShell() {
     val calcHistoryState by viewModel.calcHistoryState.collectAsStateWithLifecycle()
     val cashCounts by viewModel.cashCounts.collectAsStateWithLifecycle()
     val cashTargetRaw by viewModel.cashTargetRaw.collectAsStateWithLifecycle()
+    val cashOtherPlusRaw by viewModel.cashOtherPlusRaw.collectAsStateWithLifecycle()
+    val cashOtherMinusRaw by viewModel.cashOtherMinusRaw.collectAsStateWithLifecycle()
     val partiesState by viewModel.partiesState.collectAsStateWithLifecycle()
     val transactionsState by viewModel.transactionsState.collectAsStateWithLifecycle()
     val schedulesState by viewModel.schedulesState.collectAsStateWithLifecycle()
@@ -436,6 +438,9 @@ fun MainFeatureShell() {
                                 schedulesState = schedulesState,
                                 cashCounts = cashCounts,
                                 cashTargetRaw = cashTargetRaw,
+                                cashOtherPlusRaw = cashOtherPlusRaw,
+                                cashOtherMinusRaw = cashOtherMinusRaw,
+                                appLanguage = appLanguage,
                                 isOnline = isOnline,
                                 isCloudSignedIn = currentUser != null,
                                 isSyncing = isSyncing,
@@ -458,6 +463,8 @@ fun MainFeatureShell() {
                                 onCashCountChange = viewModel::onCashCountChanged,
                                 onCashIncrement = viewModel::onIncrementCashDenom,
                                 onCashTargetChange = viewModel::onCashTargetChanged,
+                                onCashOtherPlusChange = viewModel::onCashOtherPlusChanged,
+                                onCashOtherMinusChange = viewModel::onCashOtherMinusChanged,
                                 onCashReset = viewModel::onResetCashCounter,
                                 onAddSchedule = viewModel::addPaymentSchedule,
                                 onMarkSchedulePaid = viewModel::markSchedulePaid,

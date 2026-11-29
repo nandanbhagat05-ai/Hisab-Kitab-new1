@@ -227,6 +227,11 @@ object ScientificCalculatorEngine {
         private val angleMode: AngleMode,
         private val lastAnswer: Double
     ) {
+        private data class TermValue(
+            val value: Double,
+            val isDirectPercent: Boolean = false
+        )
+
         private var pos = 0
 
         fun isAtEnd(): Boolean = pos >= tokens.size
@@ -236,12 +241,17 @@ object ScientificCalculatorEngine {
         private fun consume(): Token = tokens[pos++]
 
         fun parseExpression(): Double {
-            var left = parseTerm()
+            var left = parseTermWithPercent().value
             while (true) {
                 val op = (peek() as? Token.Operator)?.symbol
                 if (op == '+' || op == '-') {
                     consume()
-                    val right = parseTerm()
+                    val term = parseTermWithPercent()
+                    val right = if (term.isDirectPercent) {
+                        left * term.value
+                    } else {
+                        term.value
+                    }
                     left = if (op == '+') left + right else left - right
                 } else {
                     break
@@ -250,65 +260,72 @@ object ScientificCalculatorEngine {
             return left
         }
 
-        private fun parseTerm(): Double {
-            var left = parseUnary()
+        private fun parseTermWithPercent(): TermValue {
+            var current = parseUnaryWithPercent()
             while (true) {
                 val op = (peek() as? Token.Operator)?.symbol
                 if (op == '*' || op == '/') {
                     consume()
-                    val right = parseUnary()
-                    if (op == '*') {
-                        left *= right
+                    val right = parseUnaryWithPercent().value
+                    val combined = if (op == '*') {
+                        current.value * right
                     } else {
                         if (abs(right) == 0.0) throw ArithmeticException("Cannot divide by zero")
-                        left /= right
+                        current.value / right
                     }
+                    current = TermValue(combined, isDirectPercent = false)
                 } else {
                     break
                 }
             }
-            return left
+            return current
         }
 
-        private fun parseUnary(): Double {
+        private fun parseUnaryWithPercent(): TermValue {
             val op = (peek() as? Token.Operator)?.symbol
             if (op == '+' || op == '-') {
                 consume()
-                val value = parseUnary()
-                return if (op == '-') -value else value
+                val inner = parseUnaryWithPercent()
+                return TermValue(
+                    value = if (op == '-') -inner.value else inner.value,
+                    isDirectPercent = inner.isDirectPercent
+                )
             }
-            return parsePower()
+            return parsePowerWithPercent()
         }
 
-        private fun parsePower(): Double {
-            val base = parsePostfix()
+        private fun parsePowerWithPercent(): TermValue {
+            val base = parsePostfixWithPercent()
             val op = (peek() as? Token.Operator)?.symbol
             if (op == '^') {
                 consume()
-                val exponent = parseUnary()
-                val res = base.pow(exponent)
+                val exponent = parseUnaryWithPercent().value
+                val res = base.value.pow(exponent)
                 if (res.isNaN() || res.isInfinite()) throw ArithmeticException("Math domain error")
-                return res
+                return TermValue(res, isDirectPercent = false)
             }
             return base
         }
 
-        private fun parsePostfix(): Double {
+        private fun parsePostfixWithPercent(): TermValue {
             var value = parsePrimary()
+            var directPercent = false
             while (true) {
                 when (peek()) {
                     is Token.Factorial -> {
                         consume()
                         value = factorial(value)
+                        directPercent = false
                     }
                     is Token.Percent -> {
                         consume()
                         value /= 100.0
+                        directPercent = true
                     }
                     else -> break
                 }
             }
-            return value
+            return TermValue(value, directPercent)
         }
 
         private fun parsePrimary(): Double {
@@ -343,7 +360,7 @@ object ScientificCalculatorEngine {
                                 consume()
                                 inside
                             } else {
-                                parseUnary()
+                                parseUnaryWithPercent().value
                             }
                             applyFunction(name, arg)
                         }

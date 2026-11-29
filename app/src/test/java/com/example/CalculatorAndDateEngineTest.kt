@@ -40,6 +40,21 @@ class CalculatorAndDateEngineTest {
 
         val divZero = ScientificCalculatorEngine.evaluate("10÷0", AngleMode.DEG)
         assertTrue(divZero is EvalResult.Error)
+
+        val pctSub = ScientificCalculatorEngine.evaluate("500-30%", AngleMode.DEG)
+        assertEquals("350", (pctSub as EvalResult.Success).formatted)
+
+        val pctAdd = ScientificCalculatorEngine.evaluate("500+18%", AngleMode.DEG)
+        assertEquals("590", (pctAdd as EvalResult.Success).formatted)
+
+        val pctChain = ScientificCalculatorEngine.evaluate("1000+10%-5%", AngleMode.DEG)
+        assertEquals("1045", (pctChain as EvalResult.Success).formatted)
+
+        val pctMul = ScientificCalculatorEngine.evaluate("500×30%", AngleMode.DEG)
+        assertEquals("150", (pctMul as EvalResult.Success).formatted)
+
+        val pctStandalone = ScientificCalculatorEngine.evaluate("30%", AngleMode.DEG)
+        assertEquals("0.3", (pctStandalone as EvalResult.Success).formatted)
     }
 
     @Test

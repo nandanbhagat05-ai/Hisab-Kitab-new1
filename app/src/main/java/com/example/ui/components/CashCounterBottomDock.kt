@@ -122,21 +122,21 @@ fun CashCounterBottomDock(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // Row 1: Clear | Total Notes (N) | Grand Total (₹) | Copy List
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     color = darkEmerald,
                     modifier = Modifier
-                        .size(width = 46.dp, height = 42.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(width = 40.dp, height = 36.dp)
+                        .clip(RoundedCornerShape(7.dp))
                         .clickable(enabled = hasAnyInput, onClick = onReset)
                         .testTag("cash_reset_button")
                 ) {
@@ -145,19 +145,19 @@ fun CashCounterBottomDock(
                             imageVector = Icons.Rounded.DeleteSweep,
                             contentDescription = "Clear cash counter",
                             tint = if (hasAnyInput) Color.White else Color.White.copy(alpha = 0.45f),
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
 
                 // N (Total Pieces) pill
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     color = Color(0xFFFEF9DB),
                     border = BorderStroke(1.dp, Color(0xFF9EB5A8)),
                     modifier = Modifier
                         .weight(0.75f)
-                        .height(42.dp)
+                        .height(36.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp),
@@ -167,14 +167,14 @@ fun CashCounterBottomDock(
                         Text(
                             text = "N",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             color = darkEmerald
                         )
                         Text(
                             text = summary.totalPieces.toString(),
                             fontFamily = JetBrainsMonoFontFamily,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 17.sp,
+                            fontSize = 15.sp,
                             color = Color(0xFF111815),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -185,30 +185,29 @@ fun CashCounterBottomDock(
 
                 // Grand Total pill (Bright Yellow)
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     color = brightGold,
                     border = BorderStroke(1.2.dp, darkEmerald),
                     modifier = Modifier
                         .weight(1.3f)
-                        .height(42.dp)
+                        .height(36.dp)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
                             text = currencySymbol,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             color = darkEmerald
                         )
                         Text(
-                            text = CurrencyFormatter.formatCents(summary.totalCents, "")
-                                .trim(),
+                            text = CurrencyFormatter.formatCents(summary.totalCents, "").trim(),
                             fontFamily = JetBrainsMonoFontFamily,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 18.sp,
+                            fontSize = 16.sp,
                             color = Color(0xFF0A1410),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -218,11 +217,11 @@ fun CashCounterBottomDock(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     color = darkEmerald,
                     modifier = Modifier
-                        .size(width = 46.dp, height = 42.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(width = 40.dp, height = 36.dp)
+                        .clip(RoundedCornerShape(7.dp))
                         .clickable(onClick = onCopyBreakdown)
                         .testTag("cash_copy_button")
                 ) {
@@ -231,7 +230,7 @@ fun CashCounterBottomDock(
                             imageVector = Icons.AutoMirrored.Rounded.FormatListBulleted,
                             contentDescription = "Copy cash breakdown",
                             tint = Color.White,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
@@ -241,26 +240,29 @@ fun CashCounterBottomDock(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 2.dp, vertical = 2.dp),
+                    .height(32.dp)
+                    .background(Color.White, RoundedCornerShape(7.dp))
+                    .padding(horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
                     onClick = onSpeakTotal,
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(34.dp)
                         .testTag("cash_speak_button")
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                         contentDescription = s.speakAmountDesc,
-                        tint = Color(0xFF111815)
+                        tint = Color(0xFF111815),
+                        modifier = Modifier.size(19.dp)
                     )
                 }
 
                 Text(
                     text = summary.amountInWords,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF111815),
                     textAlign = TextAlign.Center,
@@ -274,13 +276,14 @@ fun CashCounterBottomDock(
                 IconButton(
                     onClick = onOpenShareSheet,
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(34.dp)
                         .testTag("cash_share_button")
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
                         contentDescription = "Share cash slip as JPG or PDF",
-                        tint = Color(0xFF111815)
+                        tint = Color(0xFF111815),
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -288,22 +291,22 @@ fun CashCounterBottomDock(
             // Row 3: Save Out | View Entry | Save In | ↑ | ↓
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
                     onClick = onSaveOut,
                     colors = ButtonDefaults.buttonColors(containerColor = deepMaroon),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 6.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 5.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(40.dp)
+                        .height(34.dp)
                         .testTag("cash_save_out_button")
                 ) {
                     Text(
                         text = s.saveOutBtn,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
@@ -314,16 +317,16 @@ fun CashCounterBottomDock(
                 Button(
                     onClick = onViewEntries,
                     colors = ButtonDefaults.buttonColors(containerColor = darkEmerald),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 6.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 5.dp),
                     modifier = Modifier
                         .weight(1.05f)
-                        .height(40.dp)
+                        .height(34.dp)
                         .testTag("cash_view_entry_button")
                 ) {
                     Text(
                         text = s.viewEntryBtn,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
@@ -334,16 +337,16 @@ fun CashCounterBottomDock(
                 Button(
                     onClick = onSaveIn,
                     colors = ButtonDefaults.buttonColors(containerColor = darkEmerald),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 6.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 5.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(40.dp)
+                        .height(34.dp)
                         .testTag("cash_save_in_button")
                 ) {
                     Text(
                         text = s.saveInBtn,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
@@ -352,11 +355,11 @@ fun CashCounterBottomDock(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     color = darkEmerald,
                     modifier = Modifier
-                        .size(width = 36.dp, height = 40.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(width = 32.dp, height = 34.dp)
+                        .clip(RoundedCornerShape(7.dp))
                         .clickable(onClick = onScrollTop)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -364,17 +367,17 @@ fun CashCounterBottomDock(
                             imageVector = Icons.Rounded.ArrowUpward,
                             contentDescription = "Scroll to top denomination",
                             tint = Color.White,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                     }
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     color = darkEmerald,
                     modifier = Modifier
-                        .size(width = 36.dp, height = 40.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(width = 32.dp, height = 34.dp)
+                        .clip(RoundedCornerShape(7.dp))
                         .clickable(onClick = onScrollBottom)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -382,13 +385,13 @@ fun CashCounterBottomDock(
                             imageVector = Icons.Rounded.ArrowDownward,
                             contentDescription = "Scroll to bottom denomination",
                             tint = Color.White,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = Color(0xFFD5E2DA), thickness = 0.8.dp)
+            HorizontalDivider(color = Color(0xFFD5E2DA), thickness = 0.6.dp)
 
             // Row 4: Date & Time Strip
             Row(
@@ -407,12 +410,12 @@ fun CashCounterBottomDock(
                         contentDescription = null,
                         tint = darkEmerald,
                         modifier = Modifier
-                            .size(18.dp)
+                            .size(15.dp)
                             .clickable { onDateTimeChange(System.currentTimeMillis()) }
                     )
                     Text(
                         text = weekdayLocal,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFF1F2D27),
                         maxLines = 1
@@ -422,52 +425,52 @@ fun CashCounterBottomDock(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(5.dp))
                         .clickable { showDatePicker = true }
-                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = dateFormatted,
                         fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 13.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF0E1B16)
                     )
-                    Spacer(Modifier.width(3.dp))
+                    Spacer(Modifier.width(2.dp))
                     Icon(
                         imageVector = Icons.Rounded.Edit,
                         contentDescription = "Change date",
                         tint = darkEmerald,
-                        modifier = Modifier.size(13.dp)
+                        modifier = Modifier.size(11.dp)
                     )
                 }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(5.dp))
                         .clickable { showTimePicker = true }
-                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = timeFormatted,
                         fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 13.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF0E1B16)
                     )
-                    Spacer(Modifier.width(3.dp))
+                    Spacer(Modifier.width(2.dp))
                     Icon(
                         imageVector = Icons.Rounded.Edit,
                         contentDescription = "Change time",
                         tint = darkEmerald,
-                        modifier = Modifier.size(13.dp)
+                        modifier = Modifier.size(11.dp)
                     )
                 }
 
                 Text(
                     text = weekdayShort,
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFF3E5249)
                 )
@@ -476,23 +479,23 @@ fun CashCounterBottomDock(
             // Row 5: Bottom Action Strip (Receipt | Income - Expense | To Calc)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
                     onClick = onOpenShareSheet,
                     colors = ButtonDefaults.buttonColors(containerColor = darkEmerald),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 6.dp),
                     modifier = Modifier
                         .weight(0.95f)
-                        .height(40.dp)
+                        .height(34.dp)
                 ) {
-                    Icon(Icons.Rounded.Share, null, modifier = Modifier.size(15.dp), tint = Color.White)
+                    Icon(Icons.Rounded.Share, null, modifier = Modifier.size(14.dp), tint = Color.White)
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = s.receiptBtn,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
                         maxLines = 1,
@@ -503,16 +506,16 @@ fun CashCounterBottomDock(
                 Button(
                     onClick = onViewEntries,
                     colors = ButtonDefaults.buttonColors(containerColor = darkEmerald),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 6.dp),
                     modifier = Modifier
                         .weight(1.25f)
-                        .height(40.dp)
+                        .height(34.dp)
                         .testTag("cash_send_to_khata")
                 ) {
                     Text(
                         text = s.incomeExpenseBtn,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
                         maxLines = 1,
@@ -527,18 +530,18 @@ fun CashCounterBottomDock(
                         containerColor = darkEmerald,
                         disabledContainerColor = darkEmerald.copy(alpha = 0.45f)
                     ),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 6.dp),
                     modifier = Modifier
                         .weight(0.95f)
-                        .height(40.dp)
+                        .height(34.dp)
                         .testTag("cash_send_to_calc")
                 ) {
-                    Icon(Icons.Rounded.Calculate, null, modifier = Modifier.size(15.dp), tint = Color.White)
+                    Icon(Icons.Rounded.Calculate, null, modifier = Modifier.size(14.dp), tint = Color.White)
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = s.toCalc,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
                         maxLines = 1,

@@ -89,20 +89,24 @@ fun FinanceHubScreen(
     val partyList = (partiesState as? UiState.Success)?.data?.items.orEmpty()
     val s = LocalAppStrings.current
 
+    val isCashCount = selectedTool == FinanceTool.CASH_COUNT
+
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 12.dp, vertical = if (isCashCount) 2.dp else 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             FinanceTool.entries.forEach { tool ->
                 FilterChip(
                     selected = selectedTool == tool,
                     onClick = { onSelectTool(tool) },
-                    label = { Text(tool.localizedLabel(s)) },
-                    modifier = Modifier.testTag("finance_tool_${tool.name.lowercase()}")
+                    label = { Text(tool.localizedLabel(s), maxLines = 1) },
+                    modifier = Modifier
+                        .then(if (isCashCount) Modifier.padding(vertical = 0.dp) else Modifier)
+                        .testTag("finance_tool_${tool.name.lowercase()}")
                 )
             }
         }

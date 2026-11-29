@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CurrencyFormatter
@@ -142,16 +144,16 @@ fun CashCounterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(headerBg)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(7.dp),
                 color = brightGold,
                 modifier = Modifier
-                    .width(120.dp)
-                    .height(40.dp)
+                    .width(110.dp)
+                    .height(34.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -173,7 +175,7 @@ fun CashCounterScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             textStyle = TextStyle(
                                 fontFamily = JetBrainsMonoFontFamily,
-                                fontSize = 17.sp,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 textAlign = TextAlign.Center,
                                 color = Color(0xFF0E1411)
@@ -184,7 +186,7 @@ fun CashCounterScreen(
                                     Text(
                                         text = "0",
                                         fontFamily = JetBrainsMonoFontFamily,
-                                        fontSize = 17.sp,
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = Color(0xFF1A2420).copy(alpha = 0.65f),
                                         textAlign = TextAlign.Center,
@@ -201,13 +203,13 @@ fun CashCounterScreen(
                     if (targetRaw.isNotEmpty()) {
                         IconButton(
                             onClick = { onTargetChange("") },
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(22.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = s.clearBtn,
                                 tint = Color(0xFF1A2420),
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     }
@@ -218,7 +220,7 @@ fun CashCounterScreen(
                 Text(
                     text = "◀ ${s.enterAmountToTallyPayer}",
                     color = Color(0xFFDDE7E2),
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -233,7 +235,7 @@ fun CashCounterScreen(
                 }
                 Surface(
                     color = badgeBg,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
@@ -241,36 +243,47 @@ fun CashCounterScreen(
                         color = Color.White,
                         fontFamily = JetBrainsMonoFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp)
                     )
                 }
             }
         }
 
-        // Scrollable Visual Denomination Rows
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(vertical = 2.dp),
+        // Adaptive Denomination List: fills full screen cleanly so all 9 notes show at once!
+        BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            items(summary.rows, key = { it.denomination.cents }) { row ->
-                VisualDenominationRow(
-                    row = row,
-                    currencySymbol = currencySymbol,
-                    dividerColor = rowDivider,
-                    onCountChange = { newCount ->
-                        onCountChange(row.denomination.cents, newCount)
-                    },
-                    onIncrement = { delta ->
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onIncrement(row.denomination.cents, delta)
-                    }
-                )
+            val rowCount = summary.rows.size.coerceAtLeast(1)
+            val rowHeight = (maxHeight / rowCount).coerceIn(33.dp, 46.dp)
+            val noteHeight = (rowHeight - 4.dp).coerceIn(29.dp, 40.dp)
+            val inputHeight = (rowHeight - 5.dp).coerceIn(28.dp, 38.dp)
+
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(vertical = 0.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(summary.rows, key = { it.denomination.cents }) { row ->
+                    VisualDenominationRow(
+                        row = row,
+                        rowHeight = rowHeight,
+                        noteHeight = noteHeight,
+                        inputHeight = inputHeight,
+                        dividerColor = rowDivider,
+                        onCountChange = { newCount ->
+                            onCountChange(row.denomination.cents, newCount)
+                        },
+                        onIncrement = { delta ->
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onIncrement(row.denomination.cents, delta)
+                        }
+                    )
+                }
             }
         }
 
@@ -279,7 +292,7 @@ fun CashCounterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color(0xFF07130E))
-                .padding(horizontal = 6.dp, vertical = 6.dp),
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -294,15 +307,15 @@ fun CashCounterScreen(
             )
 
             Text(
-                text = "◀ ${s.onlineAmountLabel.replace("\n", " ")} ▶",
+                text = "◀ ${s.onlineAmountLabel} ▶",
                 color = Color.White,
-                fontSize = 11.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                lineHeight = 13.sp,
+                lineHeight = 12.sp,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 modifier = Modifier
-                    .width(96.dp)
+                    .width(84.dp)
                     .padding(horizontal = 2.dp)
             )
 
@@ -350,7 +363,7 @@ fun CashCounterScreen(
                     val textToSpeak = "${summary.amountInWords}. ${summary.totalPieces} ${s.pcsUnit}"
                     tts.speak(textToSpeak, TextToSpeech.QUEUE_FLUSH, null, "cash_total")
                 } else {
-                    onShowMessage("${summary.amountInWords}")
+                    onShowMessage(summary.amountInWords)
                 }
             },
             onOpenShareSheet = { showShareSheet = true },
@@ -404,7 +417,9 @@ fun CashCounterScreen(
 @Composable
 private fun VisualDenominationRow(
     row: CashTallyRow,
-    currencySymbol: String,
+    rowHeight: Dp,
+    noteHeight: Dp,
+    inputHeight: Dp,
     dividerColor: Color,
     onCountChange: (Int) -> Unit,
     onIncrement: (Int) -> Unit
@@ -416,39 +431,42 @@ private fun VisualDenominationRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .height(rowHeight)
             .background(if (active) Color(0xFF0A1D15) else Color(0xFF050A08))
             .testTag("cash_row_${row.denomination.cents}")
     ) {
         Row(
             modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CurrencyNoteWithSteppers(
                 denomination = row.denomination,
                 count = row.count,
-                onIncrement = onIncrement
+                onIncrement = onIncrement,
+                noteHeight = noteHeight
             )
 
             Text(
                 text = "$denomText ×",
                 fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 17.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 1,
-                modifier = Modifier.width(60.dp)
+                modifier = Modifier.width(54.dp)
             )
 
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(6.dp),
                 color = Color.White,
                 border = if (active) BorderStroke(1.5.dp, Color(0xFFFACC15)) else null,
                 modifier = Modifier
-                    .width(68.dp)
-                    .height(40.dp)
+                    .width(66.dp)
+                    .height(inputHeight)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     BasicTextField(
@@ -461,7 +479,7 @@ private fun VisualDenominationRow(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         textStyle = TextStyle(
                             fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 17.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             color = Color(0xFF111815)
@@ -472,7 +490,7 @@ private fun VisualDenominationRow(
                                 Text(
                                     text = "0",
                                     fontFamily = JetBrainsMonoFontFamily,
-                                    fontSize = 17.sp,
+                                    fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color(0xFF6B7B74),
                                     textAlign = TextAlign.Center,
@@ -492,7 +510,7 @@ private fun VisualDenominationRow(
             Text(
                 text = "= $subtotalFormatted",
                 fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 16.sp,
+                fontSize = 15.sp,
                 fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
                 color = if (active) Color(0xFFFACC15) else Color(0xFFE5C14A),
                 maxLines = 1,
@@ -505,7 +523,7 @@ private fun VisualDenominationRow(
 
         HorizontalDivider(
             color = dividerColor,
-            thickness = 0.8.dp
+            thickness = 0.6.dp
         )
     }
 }
@@ -533,28 +551,28 @@ private fun OtherAmountField(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(8.dp),
         color = Color.White,
-        modifier = modifier.height(40.dp)
+        modifier = modifier.height(34.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 6.dp)
+                .padding(horizontal = 5.dp)
         ) {
             if (!isPlus) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(20.dp)
                         .background(Color(0xFFB71C28), CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Remove,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                 }
                 Spacer(Modifier.width(4.dp))
@@ -576,7 +594,7 @@ private fun OtherAmountField(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     textStyle = TextStyle(
                         fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         color = Color(0xFF111815)
@@ -586,7 +604,7 @@ private fun OtherAmountField(
                         if (value.isEmpty()) {
                             Text(
                                 text = placeholder,
-                                fontSize = 12.sp,
+                                fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Color(0xFF54645E),
                                 textAlign = TextAlign.Center,
@@ -606,14 +624,14 @@ private fun OtherAmountField(
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(20.dp)
                         .background(Color(0xFF0E7C5B), CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                 }
             }

@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -276,92 +279,107 @@ fun MainFeatureShell() {
 
     CompositionLocalProvider(LocalAppStrings provides strings) {
         val s = LocalAppStrings.current
+        val isCashCountFullScreen =
+            currentRoute == ROUTE_FINANCE && selectedFinanceTool == FinanceTool.CASH_COUNT
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 topBar = {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        TopAppBar(
-                            title = {
-                                Text(
-                                    text = stringResource(R.string.app_name),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            },
-                            actions = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        shape = RoundedCornerShape(50),
-                                        modifier = Modifier
-                                            .testTag("language_picker_button")
-                                            .clip(RoundedCornerShape(50))
-                                            .clickable { showLanguageDialog = true }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (isCashCountFullScreen) Modifier.statusBarsPadding() else Modifier
+                            )
+                    ) {
+                        if (!isCashCountFullScreen) {
+                            TopAppBar(
+                                title = {
+                                    Text(
+                                        text = stringResource(R.string.app_name),
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                actions = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
                                     ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            shape = RoundedCornerShape(50),
+                                            modifier = Modifier
+                                                .testTag("language_picker_button")
+                                                .clip(RoundedCornerShape(50))
+                                                .clickable { showLanguageDialog = true }
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Translate,
+                                                    contentDescription = s.languageLabel,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Spacer(Modifier.width(3.dp))
+                                                Text(
+                                                    text = appLanguage.shortBadge,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                        IconButton(
+                                            onClick = { showMiniCalcOverlay = !showMiniCalcOverlay },
+                                            modifier = Modifier
+                                                .size(38.dp)
+                                                .testTag("floating_mini_calc_button")
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Translate,
-                                                contentDescription = s.languageLabel,
-                                                modifier = Modifier.size(15.dp)
+                                                imageVector = Icons.Rounded.PictureInPictureAlt,
+                                                contentDescription = s.miniCalcOpenDesc,
+                                                tint = if (showMiniCalcOverlay) {
+                                                    MaterialTheme.colorScheme.tertiary
+                                                } else {
+                                                    MaterialTheme.colorScheme.primary
+                                                },
+                                                modifier = Modifier.size(21.dp)
                                             )
-                                            Spacer(Modifier.width(3.dp))
-                                            Text(
-                                                text = appLanguage.shortBadge,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold
+                                        }
+                                        SyncStatusChip(
+                                            isOnline = isOnline,
+                                            pendingSyncCount = ledgerSummary.pendingSyncCount,
+                                            isCloudSignedIn = currentUser != null,
+                                            isSyncing = isSyncing,
+                                            onClick = { showAccountDialog = true }
+                                        )
+                                        IconButton(
+                                            onClick = { showAccountDialog = true },
+                                            modifier = Modifier
+                                                .size(38.dp)
+                                                .testTag("account_settings_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.AccountCircle,
+                                                contentDescription = s.settingsTitle,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(24.dp)
                                             )
                                         }
                                     }
-                                    IconButton(
-                                        onClick = { showMiniCalcOverlay = !showMiniCalcOverlay },
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .testTag("floating_mini_calc_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.PictureInPictureAlt,
-                                            contentDescription = s.miniCalcOpenDesc,
-                                            tint = if (showMiniCalcOverlay) {
-                                                MaterialTheme.colorScheme.tertiary
-                                            } else {
-                                                MaterialTheme.colorScheme.primary
-                                            }
-                                        )
-                                    }
-                                    SyncStatusChip(
-                                        isOnline = isOnline,
-                                        pendingSyncCount = ledgerSummary.pendingSyncCount,
-                                        isCloudSignedIn = currentUser != null,
-                                        isSyncing = isSyncing,
-                                        onClick = { showAccountDialog = true }
-                                    )
-                                    IconButton(
-                                        onClick = { showAccountDialog = true },
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .testTag("account_settings_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.AccountCircle,
-                                            contentDescription = s.settingsTitle,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(26.dp)
-                                        )
-                                    }
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.background
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.background
+                                )
                             )
-                        )
+                        }
 
                         PrimaryTabRow(
                             selectedTabIndex = selectedTabIndex,
@@ -371,16 +389,20 @@ fun MainFeatureShell() {
                                 Tab(
                                     selected = selectedTabIndex == index,
                                     onClick = { navigateToTab(tab.route) },
-                                    text = {
-                                        Text(
-                                            text = tab.labelSelector(s),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium
-                                        )
-                                    },
-                                    modifier = Modifier.testTag(tab.testTag)
-                                )
+                                    modifier = Modifier
+                                        .height(if (isCashCountFullScreen) 38.dp else 44.dp)
+                                        .testTag(tab.testTag)
+                                ) {
+                                    Text(
+                                        text = tab.labelSelector(s),
+                                        fontSize = 13.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
+                                        modifier = Modifier.padding(horizontal = 4.dp)
+                                    )
+                                }
                             }
                         }
                     }
